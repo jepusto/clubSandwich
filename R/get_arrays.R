@@ -35,7 +35,12 @@ get_GH <- function(obj, vcov) {
     rm(X, S)
     u <- p
     UW_list <- Map(function(u, w) as.matrix(t(u) %*% w), u = U_list, w = W_list)
-    M_U <- w_scale * M
+    if (inherits(obj, "polr")) {
+      UWU_list <- Map(function(uw, u) uw %*% u, uw = UW_list, u = U_list)
+      M_U <- chol2inv(chol(Reduce("+", UWU_list)))
+    } else {
+      M_U <- w_scale * M
+    }
   } else {
     U_list <- matrix_list(cbind(X, S), cluster, "row")
     rm(X, S)
