@@ -240,12 +240,7 @@ residuals_CS.iv_robust <- function(obj) {
 # na.action
 #----------------------------------------------
 
-#' @export
-
-na.action.iv_robust <- function(object, ...) {
-  na.action(model.frame(object))
-}
-
+# na.action() - use default
 # coef_CS() - use default
 # targetVariance() - use default
 # weightMatrix() - use default

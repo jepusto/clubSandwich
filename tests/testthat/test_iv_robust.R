@@ -1,6 +1,6 @@
 context("estimatr::iv_robust objects")
 
-skip_if_not_installed("estimatr")
+skip_if_not_installed("estimatr", "2.1")
 skip_if_not_installed("mockery")
 
 suppressMessages(library(estimatr, quietly = TRUE))

@@ -205,28 +205,3 @@ model_matrix.lm_robust <- function(obj) {
 
 fixest_is_available <- function() requireNamespace("fixest", quietly = TRUE)
 
-
-#' @export
-
-bread.lm_robust <- function(x, ...) {
-
-  N <- nobs(x)
-  
-  X_mat <- model_matrix(x)
-  
-  if (x$weighted) {
-    XtWX <- crossprod(X_mat, x$weights * X_mat)
-  } else {
-    XtWX <- crossprod(X_mat)
-  }
-
-  N * solve(XtWX)
-
-}
-
-#' @export
-
-na.action.lm_robust <- function(object, ...)  {
-  na.action(model.frame(object)) 
-}
-

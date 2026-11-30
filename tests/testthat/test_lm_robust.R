@@ -1,6 +1,6 @@
 context("lm_robust objects")
 
-skip_if_not_installed("estimatr", "2.0")
+skip_if_not_installed("estimatr", "2.1")
 skip_if_not_installed("mockery")
 
 suppressMessages(library(estimatr, quietly=TRUE))
@@ -386,13 +386,13 @@ test_that("sandwich::bread works", {
   
   # fixed effects models
   bread_lm_fe <- bread(lm_fit_fe)
-  bread_rob_fe <- clubSandwich:::bread.lm_robust(lm_rob_fe)
+  bread_rob_fe <- bread(lm_rob_fe)
   focal_coefs <- names(coef(lm_rob_fe))
   expect_equal(bread_lm_fe[focal_coefs,focal_coefs], as.matrix(bread_rob_fe))
   
   # two-way fixed effects models
   bread_lm_fe2 <- bread(lm_fit_fe2)
-  bread_rob_fe2 <- clubSandwich:::bread.lm_robust(lm_rob_fe2)
+  bread_rob_fe2 <- bread(lm_rob_fe2)
   focal_coefs <- names(coef(lm_rob_fe2))
   expect_equal(bread_lm_fe2[focal_coefs,focal_coefs], as.matrix(bread_rob_fe2))
 

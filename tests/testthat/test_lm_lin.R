@@ -1,6 +1,6 @@
 context("lm_lin robust objects")
 
-skip_if_not_installed("estimatr", "2.0")
+skip_if_not_installed("estimatr", "2.1")
 skip_if_not_installed("mockery")
 skip_if_not_installed("conflicted")
 
