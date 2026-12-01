@@ -211,11 +211,16 @@ model_matrix.lm_robust <- function(obj) {
       # then connect it to the base model matrix
       if (fixest_is_available()) {
         frame <- mf[attr(terms(fe_formula),"term.labels")]
-        X_demean <- fixest::demean(X = X_mat, f = frame)
+        X_demean <- fixest::demean(X = X_mat, f = frame, weights = mf$`(weights)`)
       } else {
         fe_formula <- update(fe_formula, ~ . - 1)
         F_mat <- model.matrix(fe_formula, data = mf)
-        X_reg <- stats::lm.fit(F_mat, X_mat)
+        wts <- mf$`(weights)`
+        if (is.null(wts)) {
+          X_reg <- stats::lm.fit(F_mat, X_mat)
+        } else {
+          X_reg <- stats::lm.wfit(F_mat, X_mat, w = wts)
+        }
         X_demean <- X_reg$residuals
       }
       
