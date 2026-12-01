@@ -386,7 +386,7 @@ test_that("na.action.robust() works correctly", {
 
     # get na.action() of models
     na_lin <- na.action(lin_fit)
-    na_rob <- names(na.action(rob_fit))
+    na_rob <- na.action(rob_fit)
 
     # compare
     expect_equal(na_lin, na_rob)
@@ -482,51 +482,52 @@ month <- cycle(Seatbelts)
 
 # Add the time columns
 belts$kms <- belts$kms - mean(belts$kms)
+belts$PetrolPrice <- belts$PetrolPrice - mean(belts$PetrolPrice)
 belts$year <- year - mean(year)
 belts$month <- month
 
 # Create identical lm and robust models
-belts_fit <- lm(DriversKilled ~ kms + PetrolPrice + law + year, data = belts)
-belts_rob <- lm_robust(DriversKilled ~ kms + PetrolPrice + law + year, data = belts)
+belts_fit <- lm(DriversKilled ~ law * (kms + PetrolPrice + year), data = belts)
+belts_lin <- lm_lin(DriversKilled ~ law, covariates = ~ kms + PetrolPrice + year, data = belts)
 
 
-test_that("Wald_test() works with robust", {
+test_that("Wald_test() works with lm_lin", {
   
   Wald_FIT <- Wald_test(
     belts_fit,
-    constraints = constrain_zero("year", reg_ex = TRUE),
+    constraints = constrain_zero("law", reg_ex = TRUE),
     vcov = "CR2",
     cluster = belts$month
   )
   
   Wald_ROB <- Wald_test(
-    belts_rob,
-    constraints = constrain_zero("year", reg_ex = TRUE),
+    belts_lin,
+    constraints = constrain_zero("law", reg_ex = TRUE),
     vcov = "CR2",
     cluster = belts$month
   )
   
-  expect_equal(Wald_FIT, Wald_ROB)
+  compare_Waldtests(Wald_FIT, Wald_ROB, tol = 1e-3)
   
 })
 
 
-test_that("conf_int() works with robust", {
+test_that("conf_int() works with lm_lin", {
   
   conf_FIT <- conf_int(belts_fit, vcov = "CR2", cluster = belts$month)
-  conf_ROB <- conf_int(belts_rob, vcov = "CR2", cluster = belts$month)
+  conf_ROB <- conf_int(belts_lin, vcov = "CR2", cluster = belts$month)
   
-  expect_equal(conf_FIT, conf_ROB)
+  compare_ttests(conf_FIT, conf_ROB)
   
 })
 
 
-test_that("coef_test() works with robust", {
+test_that("coef_test() works with lm_lin", {
   
   coef_FIT <- coef_test(belts_fit, vcov = "CR2", cluster = belts$month)
-  coef_ROB <- coef_test(belts_rob, vcov = "CR2", cluster = belts$month)
+  coef_ROB <- coef_test(belts_lin, vcov = "CR2", cluster = belts$month)
   
-  expect_equal(coef_FIT, coef_ROB)
+  compare_ttests(coef_FIT, coef_ROB)
   
 })
 
@@ -536,26 +537,56 @@ test_that("coef_test() works with robust", {
 
 test_that("Order doesn't matter.",{
   
-  check_sort_order(belts_rob, belts, "month", tol = 1e-5)
+  check_sort_order(belts_lin, belts, "month", tol = 1e-5)
   
 })
 
 
 test_that("clubSandwich works with dropped observations", {
-  belts_miss <- belts
-  miss_indicator <- sample.int(nrow(belts), size = round(nrow(belts) / 10))
-  belts_miss$law[miss_indicator] <- NA
-  belts_miss$kms[miss_indicator] <- NA
   
-  rob_dropped <- lm_robust(DriversKilled ~ kms + PetrolPrice + law + year, data = belts_miss, cluster = month)
-  belts_complete <- subset(belts_miss, !is.na(law))
-  rob_complete <- lm_robust(DriversKilled ~ kms + PetrolPrice + law + year, data = belts_complete, cluster = month)
+  belts_miss <- belts
+  miss_indicator1 <- sample.int(nrow(belts), size = round(nrow(belts) / 10))
+  miss_indicator2 <- sample.int(nrow(belts), size = round(nrow(belts) / 10))
+  belts_miss$law[miss_indicator1] <- NA_real_
+  belts_miss$kms[miss_indicator2] <- NA_real_
+  
+  rob_dropped <- lm_lin(
+    DriversKilled ~ law, 
+    covariates = ~ kms + PetrolPrice + year, 
+    data = belts_miss, 
+    cluster = month
+  )
+  
+  rownames(belts_miss) <- NULL
+  
+  rob_dropped2 <- lm_lin(
+    DriversKilled ~ law, 
+    covariates = ~ kms + PetrolPrice + year, 
+    data = belts_miss, 
+    cluster = month
+  )
+  
+  belts_complete <- subset(belts_miss, !is.na(law) & !is.na(kms))
+  rob_complete <- lm_lin(
+    DriversKilled ~ law, 
+    covariates = ~ kms + PetrolPrice + year, 
+    data = belts_complete, 
+    cluster = month
+  )
   
   CR_types <- paste0("CR",0:4)
+
+  CR_drop1 <- lapply(CR_types, function(x) vcovCR(rob_dropped, type = x))
+  CR_drop2 <- lapply(CR_types, function(x) vcovCR(rob_dropped2, type = x))
+  CR_drop3 <- lapply(CR_types, function(x) vcovCR(rob_dropped, cluster = belts_miss$month, type = x))
+  CR_drop4 <- lapply(CR_types, function(x) vcovCR(rob_dropped2, cluster = belts_miss$month, type = x))
   
-  CR_drop <- lapply(CR_types, function(x) vcovCR(rob_dropped, type = x))
   CR_complete <- lapply(CR_types, function(x) vcovCR(rob_complete, type = x))
-  expect_equal(CR_drop, CR_complete)
+  expect_equal(CR_drop1, CR_complete)
+  expect_equal(CR_drop2, CR_complete)
+  expect_equal(CR_drop3, CR_complete)
+  expect_equal(CR_drop4, CR_complete)
+  
   
   test_drop <- lapply(CR_types, function(x) coef_test(rob_dropped, vcov = x, test = "All", p_values = FALSE))
   test_complete <- lapply(CR_types, function(x) coef_test(rob_complete, vcov = x, test = "All", p_values = FALSE))
@@ -570,7 +601,11 @@ test_that("clubSandwich requires no missing values on the clustering variable", 
   miss_indicator <- sample.int(nrow(belts), size = round(nrow(belts) / 10))
   belts_miss$month[miss_indicator] <- NA
   
-  rob_dropped <- lm_robust(DriversKilled ~ kms + PetrolPrice + law + year, data = belts_miss)
+  rob_dropped <- lm_lin(
+    DriversKilled ~ law, 
+    covariates = ~ kms + PetrolPrice + year, 
+    data = belts_miss
+  )
   expect_error(vcovCR(rob_dropped, cluster = belts_miss$month, type = "CR0"), 
                "Clustering variable cannot have missing values.")
   expect_error(coef_test(rob_dropped, vcov = "CR0", cluster = belts_miss$month, test = "All"),

@@ -266,21 +266,19 @@ model.frame.lm_robust <- function (formula, ...) {
   
   # compare omitted rows across model and covariates/fixed effects
   mf_omit <- na.action(mf)
-  if (!is.null(names(mf_omit))) mf_omit <- names(mf_omit)
   word_omit <- na.action(mf_word)
-  if (!is.null(names(word_omit))) word_omit <- names(word_omit)
-  
+
   # combine model.frames for model and for covariates/fixed effects  
   if (identical(mf_omit, word_omit)) {
     mf_combined <- cbind(mf, mf_word)
     mf_combined_omit <- mf_omit
   } else {
     mf_combined <- cbind(
-      mf[!(rownames(mf) %in% word_omit),,drop=FALSE],
-      mf_word[!(rownames(mf_word) %in% mf_omit),,drop=FALSE]
+      mf[!(rownames(mf) %in% names(word_omit)),,drop=FALSE],
+      mf_word[!(rownames(mf_word) %in% names(mf_omit)),,drop=FALSE]
     )
     mf_combined_omit <- sort(c(mf_omit, word_omit))
-    i_unique <- !duplicated(mf_combined_omit)
+    i_unique <- !duplicated(mf_combined_omit) 
     mf_combined_omit <- mf_combined_omit[i_unique]
     class(mf_combined_omit) <- "omit"
   }

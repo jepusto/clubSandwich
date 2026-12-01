@@ -57,6 +57,14 @@ lm_rob_fe2 <- lm_robust(
   cluster = state,
   se_type = "CR0"
 )
+rownames(MortalityRates) <- NULL
+lm_rob_fe2a <- lm_robust(
+  mrate ~ legal + beertaxa + beerpercap + winepercap + spiritpercap,
+  fixed_effects = ~ year + state,
+  data = MortalityRates,
+  cluster = state,
+  se_type = "CR0"
+)
 
 test_that("model.frame() works", {
   
@@ -77,6 +85,9 @@ test_that("model.frame() works", {
   mf_rob_fe2 <- model.frame(lm_rob_fe2)
   mf_rob_fe2$`(clusters)` <- NULL
   expect_equivalent(mf_fit_fe2[names(mf_rob_fe2)], mf_rob_fe2)
+  mf_rob_fe2a <- model.frame(lm_rob_fe2a)
+  mf_rob_fe2a$`(clusters)` <- NULL
+  expect_equivalent(mf_fit_fe2[names(mf_rob_fe2a)], mf_rob_fe2a)
   
   # weighted models
   mf_wlm <- model.frame(wlm_fit)
