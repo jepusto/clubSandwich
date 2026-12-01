@@ -9,7 +9,7 @@ suppressMessages(library(estimatr, quietly=TRUE))
 set.seed(20250630)
 data("ChickWeight", package = "datasets")
 N <- nrow(ChickWeight)
-ChickWeight$wt <- 1 + rpois(N, 3)
+ChickWeight$wt <- rpois(N, 3)
 ChickWeight$Chick_ordered <- ChickWeight$Chick # James' suggestion 4/16
 ChickWeight$Chick <- factor(ChickWeight$Chick, ordered = FALSE)
 ChickWeight$Chick_int <- as.integer(ChickWeight$Chick)
@@ -331,6 +331,8 @@ test_that("model_matrix() works", {
   mm_rob_wfe <- model_matrix(wlm_rob_fe)
   amm_rob_wfe <- augmented_model_matrix(wlm_rob_fe)
   wts <- weights(wlm_rob_fe)
+  Chick <- ChickWeight$Chick[wts > 0]
+  wts <- wts[wts > 0]
   
   # Check that fixed effects are the same
   expect_equivalent(mm_fit_wfe[,colnames(amm_rob_wfe)], amm_rob_wfe)
@@ -347,7 +349,7 @@ test_that("model_matrix() works", {
   
   # model matrix is centered by chick so means are zero
   mean_by_chick <- apply(
-    wts * mm_rob_wfe, 2, \(x) tapply(x, ChickWeight$Chick, mean)
+    wts * mm_rob_wfe, 2, \(x) tapply(x, Chick, mean)
   )
   expect_lt(max(abs(mean_by_chick)), 1e-12)
   
@@ -427,6 +429,8 @@ test_that("model_matrix() works without fixest", {
   mm_rob_wfe <- model_matrix(wlm_rob_fe)
   amm_rob_wfe <- augmented_model_matrix(wlm_rob_fe)
   wts <- weights(wlm_rob_fe)
+  Chick <- ChickWeight$Chick[wts > 0]
+  wts <- wts[wts > 0]
   
   # Check that fixed effects are the same
   expect_equivalent(mm_fit_wfe[,colnames(amm_rob_wfe)], amm_rob_wfe)
@@ -443,7 +447,7 @@ test_that("model_matrix() works without fixest", {
   
   # model matrix is centered by chick so means are zero
   mean_by_chick <- apply(
-    wts * mm_rob_wfe, 2, \(x) tapply(x, ChickWeight$Chick, mean)
+    wts * mm_rob_wfe, 2, \(x) tapply(x, Chick, mean)
   )
   expect_lt(max(abs(mean_by_chick)), 1e-12)
   

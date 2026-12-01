@@ -146,15 +146,23 @@ augmented_model_matrix.lm_robust <- function(obj, cluster, inverse_var, ignore_F
   fe_formula <- as.formula(obj$call$fixed_effects)
   fe_formula <- update(fe_formula, ~ . - 1)
   
-  # get the model.frame
+  # get model frame and weights
   mf <- model.frame(obj)
+  wts <- mf$`(weights)`
   
   # ensure fixed effects are all factors
   varnames <- all.vars(fe_formula)
   for (v in varnames) mf[[v]] <- as.factor(mf[[v]])
   
   # compute model.matrix of the fixed effects
-  model.matrix(fe_formula, data = mf)
+  AMM <- model.matrix(fe_formula, data = mf)
+  
+  pos_wts <- wts > 0
+  if (!all(pos_wts)) {
+    AMM <- AMM[pos_wts, , drop = FALSE]
+  }
+  
+  return(AMM)
   
 }
 
@@ -163,22 +171,32 @@ augmented_model_matrix.lm_robust <- function(obj, cluster, inverse_var, ignore_F
 
 model_matrix.lm_robust <- function(obj) {
   
-  # get formula
-  frm <- as.formula(obj$call$formula)
-  
-  # If no fixed effects, just return default mm
   if (!obj$fes) {
+    # If no fixed effects, just return default mm
     
-    return(model.matrix(obj))
+    Xmat <- model.matrix(obj)
     
-  } else { # If fixed effects
+    pos_wts <- weights(obj) > 0
+    if (!all(pos_wts)) {
+      Xmat <- Xmat[pos_wts, , drop = FALSE]
+    }
     
-    # get model frame
+    return(Xmat)
+    
+  } else { 
+    # If fixed effects
+    
+    # get formula
+    frm <- as.formula(obj$call$formula)
+    
+    # get model frame and weights
     mf <- model.frame(obj)
+    wts <- mf$`(weights)`
     
     # get base model matrix
     X_mat <- model.matrix(frm, data = mf)
     intercept_col <- colnames(X_mat) == "(Intercept)"
+    
     if (any(intercept_col)) {
       X_mat <- X_mat[,!intercept_col,drop=FALSE]
     }
@@ -190,12 +208,21 @@ model_matrix.lm_robust <- function(obj) {
     # then connect it to the base model matrix
     if (fixest_is_available()) {
       frame <- mf[attr(terms(fe_formula),"term.labels")]
-      X_demean <- fixest::demean(X = X_mat, f = frame)
+      X_demean <- fixest::demean(X = X_mat, f = frame, weights = wts)
     } else {
       fe_formula <- update(fe_formula, ~ . - 1)
       F_mat <- model.matrix(fe_formula, data = mf)
-      X_reg <- stats::lm.fit(F_mat, X_mat)
+      if (is.null(wts)) {
+        X_reg <- stats::lm.fit(F_mat, X_mat)
+      } else {
+        X_reg <- stats::lm.wfit(F_mat, X_mat, w = wts)
+      }
       X_demean <- X_reg$residuals
+    }
+    
+    pos_wts <- wts > 0
+    if (!all(pos_wts)) {
+      X_demean <- X_demean[pos_wts, , drop = FALSE]
     }
     
     return(X_demean)
