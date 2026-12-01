@@ -1,5 +1,6 @@
 # clubSandwich (development version)
 
+* Added support for `glmmTMB::glmmTMB()` models with Gaussian errors and identity link functions.
 * clubSandwich now suggests estimatr version 2.0 or higher due to changes in the structure of objects returned by  `estimatr::lm_robust()`, `estimatr::lm_lin()`, and `estimatr::iv_robust()` models.
 * `linear_contrast()` now works with unnamed lists. 
 * Fixed a bug in clubSandwich's `bread()` method for `estimatr::lm_robust()` objects.
