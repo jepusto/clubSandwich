@@ -11,6 +11,11 @@
   models.
 - [`linear_contrast()`](http://jepusto.github.io/clubSandwich/reference/linear_contrast.md)
   now works with unnamed lists.
+- Fixed a bug in clubSandwich’s
+  [`bread()`](https://zeileis.codeberg.page/sandwich/reference/bread.html)
+  method for
+  [`estimatr::lm_robust()`](https://declaredesign.org/r/estimatr/reference/lm_robust.html)
+  objects.
 
 ## clubSandwich 0.7.0
 
