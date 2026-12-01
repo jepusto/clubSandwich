@@ -190,32 +190,6 @@ augmented_model_matrix.iv_robust <- function(obj, cluster, inverse_var, ignore_F
 }
 
 
-#---------------------------------------
-# Get bread matrix and scaling constant
-#---------------------------------------
-
-#' @export
-
-bread.iv_robust <- function(x, ...) {
-
-  N <- nobs(x)
-
-  XZ <- model_matrix(x)
-
-  if (x$weighted) {
-    w <- weights(x)
-    if (!is.null(w)) {
-      pos_wts <- w > 0
-      if (!all(pos_wts)) w <- w[pos_wts]
-    }
-    XtWX <- crossprod(XZ, w * XZ)
-  } else {
-    XtWX <- crossprod(XZ)
-  }
-
-  N * solve(XtWX)
-}
-
 #----------------------------------------------
 # get residuals
 #----------------------------------------------
@@ -236,10 +210,7 @@ residuals_CS.iv_robust <- function(obj) {
   r
 }
 
-#----------------------------------------------
-# na.action
-#----------------------------------------------
-
+# bread() - use estimatr's method
 # na.action() - use default
 # coef_CS() - use default
 # targetVariance() - use default
