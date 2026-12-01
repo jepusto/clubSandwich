@@ -45,7 +45,7 @@ Suggests:
     mockery,
     AER,
     carData,
-    estimatr (>= 2.0),
+    estimatr (>= 2.1),
     fixest,
     geepack,
     ivreg,
