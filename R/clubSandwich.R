@@ -98,10 +98,16 @@
 #'   variance-covariance model used to calculate the adjustment matrices. This 
 #'   is needed for calculating small-sample corrections for Wald tests.} }
 #'   
-#' @seealso \code{\link{vcovCR.lm}}, \code{\link{vcovCR.plm}}, 
-#'   \code{\link{vcovCR.glm}}, \code{\link{vcovCR.gls}},
-#'   \code{\link{vcovCR.lme}}, \code{\link{vcovCR.lmerMod}}, \code{\link{vcovCR.glmmTMB}}, \code{\link{vcovCR.robu}},
-#'   \code{\link{vcovCR.rma.uni}}, \code{\link{vcovCR.rma.mv}}, 
+#' @seealso \code{\link{vcovCR.lm}}, 
+#'   \code{\link{vcovCR.plm}}, 
+#'   \code{\link{vcovCR.glm}}, 
+#'   \code{\link{vcovCR.gls}},
+#'   \code{\link{vcovCR.lme}}, 
+#'   \code{\link{vcovCR.lmerMod}}, 
+#'   \code{\link{vcovCR.glmmTMB}}, 
+#'   \code{\link{vcovCR.robu}},
+#'   \code{\link{vcovCR.rma.uni}}, 
+#'   \code{\link{vcovCR.rma.mv}}, 
 #'   \code{\link{vcovCR.lm_robust}}
 #'   
 #' @examples 

@@ -151,9 +151,15 @@ models. \emph{Journal of Business and Economic Statistics, 36}(4), 672-683.
 \doi{10.1080/07350015.2016.1247004}
 }
 \seealso{
-\code{\link{vcovCR.lm}}, \code{\link{vcovCR.plm}}, 
-  \code{\link{vcovCR.glm}}, \code{\link{vcovCR.gls}},
-  \code{\link{vcovCR.lme}}, \code{\link{vcovCR.lmerMod}}, \code{\link{vcovCR.glmmTMB}}, \code{\link{vcovCR.robu}},
-  \code{\link{vcovCR.rma.uni}}, \code{\link{vcovCR.rma.mv}}, 
+\code{\link{vcovCR.lm}}, 
+  \code{\link{vcovCR.plm}}, 
+  \code{\link{vcovCR.glm}}, 
+  \code{\link{vcovCR.gls}},
+  \code{\link{vcovCR.lme}}, 
+  \code{\link{vcovCR.lmerMod}}, 
+  \code{\link{vcovCR.glmmTMB}}, 
+  \code{\link{vcovCR.robu}},
+  \code{\link{vcovCR.rma.uni}}, 
+  \code{\link{vcovCR.rma.mv}}, 
   \code{\link{vcovCR.lm_robust}}
 }

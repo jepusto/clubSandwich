@@ -10,28 +10,28 @@
 \item{obj}{Fitted model for which to calculate the variance-covariance matrix}
 
 \item{cluster}{Optional vector identifying independent clusters. If omitted,
-an outermost random-effect grouping factor is used, provided that all
-other random effects are nested within it. Otherwise it must be specified.}
+the outermost random-effect grouping factor is used, provided that all
+other random effects are nested within it.}
 
-\item{type}{Character string specifying which small-sample adjustment should
+\item{type}{Character string specifying which small-sample adjustment should 
 be used, with available options \code{"CR0"}, \code{"CR1"}, \code{"CR1p"},
-\code{"CR1S"}, \code{"CR2"}, or \code{"CR3"}. See "Details" section of
+\code{"CR1S"}, \code{"CR2"}, or \code{"CR3"}. See "Details" section of 
 \code{\link{vcovCR}} for further information.}
 
 \item{target}{Optional working variance-covariance model for the small-sample
 adjustments. By default, the fitted marginal covariance is used.}
 
-\item{inverse_var}{Optional logical indicating whether the weights used in
-fitting the model are inverse-variance. If not specified, \code{vcovCR}
+\item{inverse_var}{Optional logical indicating whether the weights used in 
+fitting the model are inverse-variance. If not specified, \code{vcovCR} 
 will attempt to infer a value.}
 
-\item{form}{Controls the form of the returned matrix. The default
-\code{"sandwich"} will return the sandwich variance-covariance matrix.
-Alternately, setting \code{form = "meat"} will return only the meat of the
-sandwich and setting \code{form = B}, where \code{B} is a matrix of
-appropriate dimension, will return the sandwich variance-covariance matrix
-calculated using \code{B} as the bread. \code{form = "estfun"} will return the
-(appropriately scaled) estimating function, the transposed crossproduct of
+\item{form}{Controls the form of the returned matrix. The default 
+\code{"sandwich"} will return the sandwich variance-covariance matrix. 
+Alternately, setting \code{form = "meat"} will return only the meat of the 
+sandwich and setting \code{form = B}, where \code{B} is a matrix of 
+appropriate dimension, will return the sandwich variance-covariance matrix 
+calculated using \code{B} as the bread. \code{form = "estfun"} will return the 
+(appropriately scaled) estimating function, the transposed crossproduct of 
 which is equal to the sandwich variance-covariance matrix.}
 
 \item{...}{Additional arguments available for some classes of objects.}
@@ -56,9 +56,9 @@ models and offsets are supported.
 if (requireNamespace("glmmTMB", quietly = TRUE) &&
     requireNamespace("lme4", quietly = TRUE)) {
   data("sleepstudy", package = "lme4")
-  fit <- glmmTMB::glmmTMB(Reaction ~ Days + (Days | Subject), sleepstudy)
-  vcovCR(fit, type = "CR2")
-  coef_test(fit, vcov = "CR2")
+  lmm_fit <- glmmTMB::glmmTMB(Reaction ~ Days + (Days | Subject), sleepstudy)
+  vcovCR(lmm_fit, type = "CR2")
+  coef_test(lmm_fit, vcov = "CR2")
 }
 }
 \seealso{
