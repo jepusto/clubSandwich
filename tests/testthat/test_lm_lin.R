@@ -2,10 +2,8 @@ context("lm_lin robust objects")
 
 skip_if_not_installed("estimatr", "2.1")
 skip_if_not_installed("mockery")
-skip_if_not_installed("conflicted")
 
 suppressMessages(library(estimatr, quietly=TRUE))
-conflicted::conflicts_prefer(clubSandwich::model.matrix.lm_robust)
 
 
 set.seed(20250630)
