@@ -186,7 +186,16 @@ augmented_model_matrix.iv_robust <- function(obj, cluster, inverse_var, ignore_F
   varnames <- all.vars(fe_formula)
   for (v in varnames) mf[[v]] <- as.factor(mf[[v]])
 
-  model.matrix(fe_formula, data = mf)
+  AMM <- model.matrix(fe_formula, data = mf)
+  
+  pos_wts <- weights(obj) > 0
+  
+  if (!all(pos_wts)) {
+    AMM <- AMM[pos_wts, , drop = FALSE]
+  }
+  
+  return(AMM)
+  
 }
 
 
@@ -194,21 +203,22 @@ augmented_model_matrix.iv_robust <- function(obj, cluster, inverse_var, ignore_F
 # get residuals
 #----------------------------------------------
 
-#' @export
+#' #' @export
+#' 
+#' residuals_CS.iv_robust <- function(obj) {
+#' 
+#'   mf <- model.frame(obj)
+#'   r <- mf[[obj$outcome]] - obj$fitted.values
+#' 
+#'   w <- weights(obj)
+#'   if (!is.null(w)) {
+#'     pos_wts <- w > 0
+#'     if (!all(pos_wts)) r <- r[pos_wts]
+#'   }
+#' 
+#'   r
+#' }
 
-residuals_CS.iv_robust <- function(obj) {
-
-  mf <- model.frame(obj)
-  r <- mf[[obj$outcome]] - obj$fitted.values
-
-  w <- weights(obj)
-  if (!is.null(w)) {
-    pos_wts <- w > 0
-    if (!all(pos_wts)) r <- r[pos_wts]
-  }
-
-  r
-}
 
 # bread() - use estimatr's method
 # na.action() - use default

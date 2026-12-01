@@ -525,9 +525,12 @@ test_that("model_matrix() returns FE-residualized projected matrix", {
 })
 
 test_that("model_matrix() FE path agrees without fixest", {
+  skip_if_not_installed("mockery")
+  
   local_mocked_bindings(
     fixest_is_available = \(x) FALSE
   )
+  
   expect_false(fixest_is_available())
 
   XP <- model_matrix(iv_fe)
@@ -571,6 +574,7 @@ test_that("vcovCR matches iv_robust$vcov for FE model with se_type='CR0'", {
 })
 
 test_that("model_matrix() weighted FE path agrees without fixest", {
+  skip_if_not_installed("mockery")
   
   iv_fe_wt <- iv_robust(
     y ~ x_endog + x_exog | x_exog + z1 + z2,
