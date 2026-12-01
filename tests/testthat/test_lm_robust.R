@@ -41,11 +41,23 @@ wlm_rob <- lm_robust(
   clusters = Chick
 )
 
+wlm_fit_fe <- lm(weight ~ 0 + Time:Diet + Chick, weights = wt, data = ChickWeight)
+wlm_rob_fe <- lm_robust(
+  weight ~ Time:Diet, 
+  data = ChickWeight, 
+  weights = wt,
+  clusters = Chick, 
+  fixed_effects = ~ Chick,
+  se_type = "CR0"
+)
+
+
 # Two-way fixed effects models
 data("MortalityRates")
 MortalityRates <- subset(MortalityRates, cause == "Motor Vehicle")
 MortalityRates$state <- factor(MortalityRates$state)
 MortalityRates$year <- factor(MortalityRates$year)
+MortalityRates$pop_s <- MortalityRates$pop / mean(MortalityRates$pop)
 
 lm_fit_fe2 <- lm(
   mrate ~ 0 + year + state + legal + beertaxa + beerpercap + winepercap + spiritpercap,
@@ -56,7 +68,29 @@ lm_rob_fe2 <- lm_robust(
   fixed_effects = ~ year + state,
   data = MortalityRates,
   cluster = state,
-  se_type = "CR2"
+  se_type = "CR0"
+)
+rownames(MortalityRates) <- NULL
+lm_rob_fe2a <- lm_robust(
+  mrate ~ legal + beertaxa + beerpercap + winepercap + spiritpercap,
+  fixed_effects = ~ year + state,
+  data = MortalityRates,
+  cluster = state,
+  se_type = "CR0"
+)
+
+wlm_fit_fe2 <- lm(
+  mrate ~ 0 + year + state + legal + beertaxa + beerpercap + winepercap + spiritpercap,
+  weights = pop_s,
+  data = MortalityRates
+)
+wlm_rob_fe2 <- lm_robust(
+  mrate ~ legal + beertaxa + beerpercap + winepercap + spiritpercap,
+  fixed_effects = ~ year + state,
+  weights = pop_s,
+  data = MortalityRates,
+  cluster = state,
+  se_type = "CR0"
 )
 
 
@@ -81,6 +115,9 @@ test_that("model.frame() works", {
   mf_rob_fe2$`(cluster)` <- NULL
   mf_rob_fe2$`(fixed_effects)` <- NULL
   expect_equivalent(mf_fit_fe2[names(mf_rob_fe2)], mf_rob_fe2)
+  mf_rob_fe2a <- model.frame(lm_rob_fe2a)
+  mf_rob_fe2a$`(clusters)` <- NULL
+  expect_equivalent(mf_fit_fe2[names(mf_rob_fe2a)], mf_rob_fe2a)
   
   # weighted models
   mf_wlm <- model.frame(wlm_fit)
@@ -285,9 +322,70 @@ test_that("model_matrix() works", {
   mm_wrob <- model_matrix(wlm_rob)
   expect_equivalent(mm_wlm, mm_wrob)
   
+  
+  # weighted fixed effects models
+  
+  mm_fit_wfe <- model_matrix(wlm_fit_fe)
+  mm_rob_wfe <- model_matrix(wlm_rob_fe)
+  amm_rob_wfe <- augmented_model_matrix(wlm_rob_fe)
+  wts <- weights(wlm_rob_fe)
+  
+  # Check that fixed effects are the same
+  expect_equivalent(mm_fit_wfe[,colnames(amm_rob_wfe)], amm_rob_wfe)
+  # Core predictor matrices are different
+  expect_false(identical(mm_rob_wfe, mm_fit_wfe[,colnames(mm_rob_wfe)]))
+  # But one can be computed by residualizing
+  X_resid <- lm.wfit(
+    x = amm_rob_wfe,
+    y = mm_fit_wfe[,colnames(mm_rob_wfe)],
+    w = wts
+  ) |> 
+    residuals()
+  expect_equivalent(mm_rob_wfe, X_resid)
+  
+  # model matrix is centered by chick so means are zero
+  mean_by_chick <- apply(
+    wts * mm_rob_wfe, 2, \(x) tapply(x, ChickWeight$Chick, mean)
+  )
+  expect_lt(max(abs(mean_by_chick)), 1e-12)
+  
+  # weighted two-way fixed effects models
+  
+  mm_fit_wfe2 <- model_matrix(wlm_fit_fe2)
+  mm_rob_wfe2 <- model_matrix(wlm_rob_fe2)
+  amm_rob_wfe2 <- augmented_model_matrix(wlm_rob_fe2)
+  wts <- weights(wlm_rob_fe2)
+  
+  # Check that fixed effects are the same
+  expect_equivalent(mm_fit_wfe2[,colnames(amm_rob_wfe2)], amm_rob_wfe2)
+  
+  # Core predictor matrices are different
+  expect_false(identical(mm_rob_wfe, mm_fit_wfe[,colnames(mm_rob_wfe)]))
+  # But one can be computed by residualizing
+  X_resid2 <- lm.wfit(
+    x = amm_rob_wfe2,
+    y = mm_fit_wfe2[,colnames(mm_rob_wfe2)],
+    w = wts
+  ) |> 
+    residuals()
+  expect_equivalent(mm_rob_wfe2, X_resid2)
+  
+  # model matrix is centered by state and year
+  MortalityRates_full <- subset(MortalityRates, !is.na(beertaxa))
+  mean_by_state <- apply(
+    wts * mm_rob_wfe2, 2, \(x) tapply(x, MortalityRates_full$state, mean)
+  )
+  mean_by_year <- apply(
+    wts * mm_rob_wfe2, 2, \(x) tapply(x, MortalityRates_full$year, mean)
+  )
+  expect_lt(max(abs(mean_by_state)), 1e-12)
+  expect_lt(max(abs(mean_by_year)), 1e-12)
+  
 })
 
 test_that("model_matrix() works without fixest", {
+  
+  skip_if_not_installed("mockery")
   
   local_mocked_bindings(
     fixest_is_available = \(x) FALSE
@@ -319,6 +417,66 @@ test_that("model_matrix() works without fixest", {
   )
   # model matrix is centered by chick so means are zero
   expect_lt(max(abs(apply(mm_rob_fe, 2, \(x) tapply(x, ChickWeight$Chick, mean)))), 1e-12)
+  
+  
+  # weighted fixed effects models
+  
+  mm_fit_wfe <- model_matrix(wlm_fit_fe)
+  mm_rob_wfe <- model_matrix(wlm_rob_fe)
+  amm_rob_wfe <- augmented_model_matrix(wlm_rob_fe)
+  wts <- weights(wlm_rob_fe)
+  
+  # Check that fixed effects are the same
+  expect_equivalent(mm_fit_wfe[,colnames(amm_rob_wfe)], amm_rob_wfe)
+  # Core predictor matrices are different
+  expect_false(identical(mm_rob_wfe, mm_fit_wfe[,colnames(mm_rob_wfe)]))
+  # But one can be computed by residualizing
+  X_resid <- lm.wfit(
+    x = amm_rob_wfe,
+    y = mm_fit_wfe[,colnames(mm_rob_wfe)],
+    w = wts
+  ) |> 
+    residuals()
+  expect_equivalent(mm_rob_wfe, X_resid)
+  
+  # model matrix is centered by chick so means are zero
+  mean_by_chick <- apply(
+    wts * mm_rob_wfe, 2, \(x) tapply(x, ChickWeight$Chick, mean)
+  )
+  expect_lt(max(abs(mean_by_chick)), 1e-12)
+  
+  # weighted two-way fixed effects models
+  
+  mm_fit_wfe2 <- model_matrix(wlm_fit_fe2)
+  mm_rob_wfe2 <- model_matrix(wlm_rob_fe2)
+  amm_rob_wfe2 <- augmented_model_matrix(wlm_rob_fe2)
+  wts <- weights(wlm_rob_fe2)
+  
+  # Check that fixed effects are the same
+  expect_equivalent(mm_fit_wfe2[,colnames(amm_rob_wfe2)], amm_rob_wfe2)
+  
+  # Core predictor matrices are different
+  expect_false(identical(mm_rob_wfe, mm_fit_wfe[,colnames(mm_rob_wfe)]))
+  # But one can be computed by residualizing
+  X_resid2 <- lm.wfit(
+    x = amm_rob_wfe2,
+    y = mm_fit_wfe2[,colnames(mm_rob_wfe2)],
+    w = wts
+  ) |> 
+    residuals()
+  expect_equivalent(mm_rob_wfe2, X_resid2)
+  
+  # model matrix is centered by state and year
+  MortalityRates_full <- subset(MortalityRates, !is.na(beertaxa))
+  mean_by_state <- apply(
+    wts * mm_rob_wfe2, 2, \(x) tapply(x, MortalityRates_full$state, mean)
+  )
+  mean_by_year <- apply(
+    wts * mm_rob_wfe2, 2, \(x) tapply(x, MortalityRates_full$year, mean)
+  )
+  expect_lt(max(abs(mean_by_state)), 1e-12)
+  expect_lt(max(abs(mean_by_year)), 1e-12)
+  
   
   expect_message(
     vcovCR(lm_rob_fe, type = "CR0"),
@@ -748,7 +906,7 @@ test_that("try_cholesky argument does not interfere with vcovCR functionality", 
     clusters = Chick, 
     fixed_effects = ~Chick,
     try_cholesky = TRUE,
-    se_type = "CR0"
+    se_type = "CR2"
   )
   
   expect_equal(vcovCR(lm_rob_fe, type = "CR2"), vcovCR(lm_rob_fe_chole, type = "CR2"))
@@ -758,7 +916,8 @@ test_that("try_cholesky argument does not interfere with vcovCR functionality", 
     weights = wt, 
     data = ChickWeight, 
     clusters = Chick,
-    try_cholesky = TRUE
+    try_cholesky = TRUE,
+    se_type = "CR2"
   )
   
   expect_equal(vcovCR(wlm_rob, type = "CR2"), vcovCR(wlm_rob_chole, type = "CR2"))

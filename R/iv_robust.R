@@ -216,25 +216,6 @@ bread.iv_robust <- function(x, ...) {
   N * solve(XtWX)
 }
 
-#----------------------------------------------
-# get residuals
-#----------------------------------------------
-
-#' @export
-
-residuals_CS.iv_robust <- function(obj) {
-
-  mf <- model.frame(obj)
-  r <- mf[[obj$outcome]] - obj$fitted.values
-
-  w <- weights(obj)
-  if (!is.null(w)) {
-    pos_wts <- w > 0
-    if (!all(pos_wts)) r <- r[pos_wts]
-  }
-
-  r
-}
 
 #----------------------------------------------
 # na.action
