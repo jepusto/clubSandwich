@@ -1,4 +1,4 @@
-# clubSandwich (development version)
+# clubSandwich 0.7.1
 
 * clubSandwich now suggests estimatr version 2.1 or higher, which provides supporting methods for `lm_robust()`, `lm_lin()`, and `iv_robust()` models that clubSandwich previously provided.
 * `linear_contrast()` now works with unnamed lists. 
