@@ -183,7 +183,7 @@ adjust_est_mats <- function(type, est_mats, adjustments) {
 #   bread(), 
 #   v_scale()
 
-vcov_CR <- function(obj, cluster, type, target = NULL, inverse_var = FALSE, form = "sandwich", ignore_FE = FALSE) {
+vcov_CR <- function(obj, cluster, type, target = NULL, inverse_var = FALSE, form = "sandwich", ignore_FE = FALSE, n_obs = NULL) {
   
   cluster <- droplevels(as.factor(cluster))
   
@@ -252,6 +252,7 @@ vcov_CR <- function(obj, cluster, type, target = NULL, inverse_var = FALSE, form
     M_U <- matrix_power(Reduce("+",UWU_list), p = -1)
   }
   
+  if (!is.null(n_obs)) N <- n_obs
   adjustments <- do.call(type, args = mget(names(formals(type))))
   
   E_list <- adjust_est_mats(type = type, est_mats = XW_list, adjustments = adjustments)
