@@ -2,18 +2,16 @@
 
 ## clubSandwich (development version)
 
-- clubSandwich now suggests estimatr version 2.0 or higher due to
-  changes in the structure of objects returned by
-  [`estimatr::lm_robust()`](https://declaredesign.org/r/estimatr/reference/lm_robust.html),
-  [`estimatr::lm_lin()`](https://declaredesign.org/r/estimatr/reference/lm_lin.html),
+- clubSandwich now suggests estimatr version 2.1 or higher, which
+  provides supporting methods for
+  [`lm_robust()`](https://declaredesign.org/r/estimatr/reference/lm_robust.html),
+  [`lm_lin()`](https://declaredesign.org/r/estimatr/reference/lm_lin.html),
   and
-  [`estimatr::iv_robust()`](https://declaredesign.org/r/estimatr/reference/iv_robust.html)
-  models.
+  [`iv_robust()`](https://declaredesign.org/r/estimatr/reference/iv_robust.html)
+  models that clubSandwich previously provided.
 - [`linear_contrast()`](http://jepusto.github.io/clubSandwich/reference/linear_contrast.md)
   now works with unnamed lists.
-- Fixed a bug in clubSandwich’s
-  [`bread()`](https://zeileis.codeberg.page/sandwich/reference/bread.html)
-  method for
+- Fixed a bug in clubSandwich’s `model_matrix()` method for
   [`estimatr::lm_robust()`](https://declaredesign.org/r/estimatr/reference/lm_robust.html)
   objects.
 
