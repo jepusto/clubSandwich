@@ -100,69 +100,8 @@ findCluster.iv_robust <- function(obj) {
 
   if (!obj$clustered) return(NULL)
 
-  model.frame(obj)[["(clusters)"]]
+  model.frame(obj)[["(cluster)"]]
 }
-
-
-#----------------------------------------------
-# model.frame
-#----------------------------------------------
-
-#' @export
-
-model.frame.iv_robust <- function(formula, ...) {
-
-  mf <- formula$model.frame
-  if (!is.null(mf)) return(mf)
-
-  fit_env <- environment(formula$terms)
-
-  cl <- formula$call
-
-  mf_args <- match(c("formula", "data", "weights", "subset", "clusters"), names(cl), 0L)
-
-  mf_cl <- cl[c(1L, mf_args)]
-  mf_cl$formula <- formula$terms
-  mf_cl[[1L]] <- quote(stats::model.frame)
-  mf <- eval(mf_cl, envir = fit_env)
-
-  # If no fixed effects, we're done
-  if (!isTRUE(formula$fes)) return(mf)
-
-  # Build a second model.frame for the fixed-effects variables
-  fe_args <- match(c("fixed_effects", "data", "subset"), names(cl), 0L)
-  fe_cl <- cl[c(1L, fe_args)]
-  names(fe_cl)[[2]] <- "formula"
-  fe_cl[[2]] <- reformulate(all.vars(fe_cl[[2]]))
-  fe_cl[[1L]] <- quote(stats::model.frame)
-  mf_fe <- eval(fe_cl, envir = fit_env)
-
-  # Reconcile any differences in omitted rows between the two model frames
-  mf_omit <- na.action(mf)
-  if (!is.null(names(mf_omit))) mf_omit <- names(mf_omit)
-  fe_omit <- na.action(mf_fe)
-  if (!is.null(names(fe_omit))) fe_omit <- names(fe_omit)
-
-  if (identical(mf_omit, fe_omit)) {
-    mf_combined <- cbind(mf, mf_fe)
-    mf_combined_omit <- mf_omit
-  } else {
-    mf_combined <- cbind(
-      mf[!(rownames(mf) %in% fe_omit), , drop = FALSE],
-      mf_fe[!(rownames(mf_fe) %in% mf_omit), , drop = FALSE]
-    )
-    mf_combined_omit <- sort(c(mf_omit, fe_omit))
-    i_unique <- !duplicated(mf_combined_omit)
-    mf_combined_omit <- mf_combined_omit[i_unique]
-    class(mf_combined_omit) <- "omit"
-  }
-
-  attr(mf_combined, "terms") <- attr(mf, "terms")
-  attr(mf_combined, "na.action") <- mf_combined_omit
-
-  return(mf_combined)
-}
-
 
 #----------------------------------------------
 # get X matrix (projected)
@@ -192,7 +131,7 @@ model_matrix.iv_robust <- function(obj) {
     intercept_Z <- colnames(Z) == "(Intercept)"
     if (any(intercept_Z)) Z <- Z[, !intercept_Z, drop = FALSE]
 
-    fe_formula <- as.formula(obj$call$fixed_effects)
+    fe_formula <- obj$fixed_effects_formula
 
     if (fixest_is_available()) {
       frame <- mf[attr(terms(fe_formula), "term.labels")]
@@ -239,7 +178,7 @@ augmented_model_matrix.iv_robust <- function(obj, cluster, inverse_var, ignore_F
 
   if (!isTRUE(obj$fes)) return(NULL)
 
-  fe_formula <- as.formula(obj$call$fixed_effects)
+  fe_formula <- obj$fixed_effects_formula
   fe_formula <- update(fe_formula, ~ . + 0)
 
   mf <- model.frame(obj)
@@ -247,47 +186,42 @@ augmented_model_matrix.iv_robust <- function(obj, cluster, inverse_var, ignore_F
   varnames <- all.vars(fe_formula)
   for (v in varnames) mf[[v]] <- as.factor(mf[[v]])
 
-  model.matrix(fe_formula, data = mf)
-}
-
-
-#---------------------------------------
-# Get bread matrix and scaling constant
-#---------------------------------------
-
-#' @export
-
-bread.iv_robust <- function(x, ...) {
-
-  N <- nobs(x)
-
-  XZ <- model_matrix(x)
-
-  if (x$weighted) {
-    w <- weights(x)
-    if (!is.null(w)) {
-      pos_wts <- w > 0
-      if (!all(pos_wts)) w <- w[pos_wts]
-    }
-    XtWX <- crossprod(XZ, w * XZ)
-  } else {
-    XtWX <- crossprod(XZ)
+  AMM <- model.matrix(fe_formula, data = mf)
+  
+  pos_wts <- weights(obj) > 0
+  
+  if (!all(pos_wts)) {
+    AMM <- AMM[pos_wts, , drop = FALSE]
   }
-
-  N * solve(XtWX)
+  
+  return(AMM)
+  
 }
 
 
 #----------------------------------------------
-# na.action
+# get residuals
 #----------------------------------------------
 
-#' @export
+#' #' @export
+#' 
+#' residuals_CS.iv_robust <- function(obj) {
+#' 
+#'   mf <- model.frame(obj)
+#'   r <- mf[[obj$outcome]] - obj$fitted.values
+#' 
+#'   w <- weights(obj)
+#'   if (!is.null(w)) {
+#'     pos_wts <- w > 0
+#'     if (!all(pos_wts)) r <- r[pos_wts]
+#'   }
+#' 
+#'   r
+#' }
 
-na.action.iv_robust <- function(object, ...) {
-  na.action(model.frame(object))
-}
 
+# bread() - use estimatr's method
+# na.action() - use default
 # coef_CS() - use default
 # targetVariance() - use default
 # weightMatrix() - use default

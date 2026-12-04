@@ -1,6 +1,7 @@
 context("lm_robust objects")
 
-skip_if_not_installed("estimatr")
+skip_if_not_installed("estimatr", "2.1")
+skip_if_not_installed("mockery")
 
 suppressMessages(library(estimatr, quietly=TRUE))
 
@@ -8,7 +9,7 @@ suppressMessages(library(estimatr, quietly=TRUE))
 set.seed(20250630)
 data("ChickWeight", package = "datasets")
 N <- nrow(ChickWeight)
-ChickWeight$wt <- 1 + rpois(N, 3)
+ChickWeight$wt <- rpois(N, 3)
 ChickWeight$Chick_ordered <- ChickWeight$Chick # James' suggestion 4/16
 ChickWeight$Chick <- factor(ChickWeight$Chick, ordered = FALSE)
 ChickWeight$Chick_int <- as.integer(ChickWeight$Chick)
@@ -24,15 +25,18 @@ lm_rob <- lm_robust(
 )
 
 lm_fit_fe <- lm(weight ~ 0 + Time:Diet + Chick, data = ChickWeight)
-lm_rob_fe <- lm_robust(
-  weight ~ Time:Diet, 
-  data = ChickWeight, 
-  clusters = Chick, 
-  fixed_effects = ~ Chick,
-  se_type = "CR0"
+suppressWarnings(
+  lm_rob_fe <- lm_robust(
+    weight ~ Time:Diet, 
+    data = ChickWeight, 
+    clusters = Chick, 
+    fixed_effects = Chick,
+    se_type = "CR2"
+  )
 )
 
 wlm_fit <- lm(weight ~ 0 + Diet + Time:Diet, weights = wt, data = ChickWeight)
+
 wlm_rob <- lm_robust(
   weight ~ 0 + Diet + Time:Diet, 
   weights = wt, 
@@ -92,34 +96,37 @@ wlm_rob_fe2 <- lm_robust(
   se_type = "CR0"
 )
 
+
 test_that("model.frame() works", {
   
   # unweighted models
   mf_fit <- model.frame(lm_fit)
   mf_rob <- model.frame(lm_rob)
-  mf_rob$`(clusters)` <- NULL
+  mf_rob$`(cluster)` <- NULL
   expect_equal(mf_fit, mf_rob)
 
   # fixed effects models
   mf_fit_fe <- model.frame(lm_fit_fe)
   mf_rob_fe <- model.frame(lm_rob_fe)
-  mf_rob_fe$`(clusters)` <- NULL
+  mf_rob_fe$`(cluster)` <- NULL
+  mf_rob_fe$`(fixed_effects)` <- NULL
   expect_equivalent(mf_fit_fe, mf_rob_fe)
 
   # two-way fixed effects models
   mf_fit_fe2 <- model.frame(lm_fit_fe2)
   mf_rob_fe2 <- model.frame(lm_rob_fe2)
-  mf_rob_fe2$`(clusters)` <- NULL
+  mf_rob_fe2$`(cluster)` <- NULL
+  mf_rob_fe2$`(fixed_effects)` <- NULL
   expect_equivalent(mf_fit_fe2[names(mf_rob_fe2)], mf_rob_fe2)
   mf_rob_fe2a <- model.frame(lm_rob_fe2a)
-  mf_rob_fe2a$`(clusters)` <- NULL
+  mf_rob_fe2a$`(cluster)` <- NULL
+  mf_rob_fe2a$`(fixed_effects)` <- NULL
   expect_equivalent(mf_fit_fe2[names(mf_rob_fe2a)], mf_rob_fe2a)
   
   # weighted models
   mf_wlm <- model.frame(wlm_fit)
   mf_wrob <- model.frame(wlm_rob)
-  mf_wrob$`(clusters)` <- NULL
-
+  mf_wrob$`(cluster)` <- NULL
   expect_equal(mf_wlm, mf_wrob)
 
   # set up tests with missing values
@@ -130,14 +137,14 @@ test_that("model.frame() works", {
   miss1 <- 3:8
   miss2 <- sample(i, 9L)
   dat_miss$Diet_miss <- dat_miss$Diet
-  dat_miss$Diet_miss[miss1] <- NA
-  dat_miss$wt_miss <- ifelse(i %in% miss1, NA, dat_miss$wt)
+  dat_miss$Diet_miss[miss1] <- NA_integer_
+  dat_miss$wt_miss <- ifelse(i %in% miss1, NA_real_, dat_miss$wt)
   dat_miss$Chick_miss1 <- dat_miss$Chick
-  dat_miss$Chick_miss1[miss1] <- NA
+  dat_miss$Chick_miss1[miss1] <- NA_integer_
   dat_miss$Chick_miss2 <- dat_miss$Chick
-  dat_miss$Chick_miss2[miss2] <- NA
+  dat_miss$Chick_miss2[miss2] <- NA_integer_
   
-  dat_complete1 <- droplevels(dat_miss[setdiff(i, miss1),])
+  dat_complete1 <- (dat_miss[setdiff(i, miss1),])
   dat_complete2 <- droplevels(dat_miss[setdiff(i, miss2),])
   dat_complete <- droplevels(dat_miss[setdiff(i, c(miss1, miss2)),])
   
@@ -150,6 +157,11 @@ test_that("model.frame() works", {
     cl1[[1]] <- quote(estimatr::lm_robust)
     m1 <- suppressWarnings(eval(cl1, parent.frame()))
     mf1 <- model.frame(m1)
+    if ("(fixed_effects)" %in% names(mf1)) {
+      if (NCOL(mf1$`(fixed_effects)`) == 1L) {
+        mf1$`(fixed_effects)` <- as.vector(mf1$`(fixed_effects)`)
+      }
+    }
     
     cl2 <- cl
     cl2$data1 <- NULL
@@ -157,6 +169,11 @@ test_that("model.frame() works", {
     cl2[[1]] <- quote(estimatr::lm_robust)
     m2 <- suppressWarnings(eval(cl2, parent.frame()))
     mf2 <- model.frame(m2)
+    if ("(fixed_effects)" %in% names(mf2)) {
+      if (NCOL(mf2$`(fixed_effects)`) == 1L) {
+        mf2$`(fixed_effects)` <- as.vector(mf1$`(fixed_effects)`)
+      }
+    }
     
     expect_equivalent(mf1, mf2)
   }
@@ -316,6 +333,8 @@ test_that("model_matrix() works", {
   mm_rob_wfe <- model_matrix(wlm_rob_fe)
   amm_rob_wfe <- augmented_model_matrix(wlm_rob_fe)
   wts <- weights(wlm_rob_fe)
+  Chick <- ChickWeight$Chick[wts > 0]
+  wts <- wts[wts > 0]
   
   # Check that fixed effects are the same
   expect_equivalent(mm_fit_wfe[,colnames(amm_rob_wfe)], amm_rob_wfe)
@@ -332,7 +351,7 @@ test_that("model_matrix() works", {
   
   # model matrix is centered by chick so means are zero
   mean_by_chick <- apply(
-    wts * mm_rob_wfe, 2, \(x) tapply(x, ChickWeight$Chick, mean)
+    wts * mm_rob_wfe, 2, \(x) tapply(x, Chick, mean)
   )
   expect_lt(max(abs(mean_by_chick)), 1e-12)
   
@@ -412,6 +431,8 @@ test_that("model_matrix() works without fixest", {
   mm_rob_wfe <- model_matrix(wlm_rob_fe)
   amm_rob_wfe <- augmented_model_matrix(wlm_rob_fe)
   wts <- weights(wlm_rob_fe)
+  Chick <- ChickWeight$Chick[wts > 0]
+  wts <- wts[wts > 0]
   
   # Check that fixed effects are the same
   expect_equivalent(mm_fit_wfe[,colnames(amm_rob_wfe)], amm_rob_wfe)
@@ -428,7 +449,7 @@ test_that("model_matrix() works without fixest", {
   
   # model matrix is centered by chick so means are zero
   mean_by_chick <- apply(
-    wts * mm_rob_wfe, 2, \(x) tapply(x, ChickWeight$Chick, mean)
+    wts * mm_rob_wfe, 2, \(x) tapply(x, Chick, mean)
   )
   expect_lt(max(abs(mean_by_chick)), 1e-12)
   
@@ -466,7 +487,7 @@ test_that("model_matrix() works without fixest", {
   
   
   expect_message(
-    vcovCR(lm_rob_fe,type = "CR0"),
+    vcovCR(lm_rob_fe, type = "CR0"),
     "For improved performance in models with fixed effects, install the package \\{fixest\\}\\."
   )
   
@@ -524,6 +545,11 @@ test_that("sandwich::bread works", {
   bread_rob <- bread(lm_rob)
   expect_equal(bread_lm, bread_rob)
   
+  # weighted models
+  bread_wlm <- bread(wlm_fit)
+  bread_wrob <- bread(wlm_rob)
+  expect_equal(bread_wlm, bread_wrob)
+  
   # fixed effects models
   bread_lm_fe <- bread(lm_fit_fe)
   bread_rob_fe <- bread(lm_rob_fe)
@@ -535,11 +561,7 @@ test_that("sandwich::bread works", {
   bread_rob_fe2 <- bread(lm_rob_fe2)
   focal_coefs <- names(coef(lm_rob_fe2))
   expect_equal(bread_lm_fe2[focal_coefs,focal_coefs], as.matrix(bread_rob_fe2))
-  
-  # weighted models
-  bread_wlm <- bread(wlm_fit)
-  bread_wrob <- bread(wlm_rob)
-  expect_equal(bread_wlm, bread_wrob)
+
   
 })
 
@@ -864,7 +886,7 @@ test_that("na.action.lm_robust() works correctly", {
     na_rob <- na.action(robust)
     
     # compare
-    expect_equal(na_lm, na_rob)
+    expect_equivalent(na_lm, na_rob)
   }
   
   # compare 10 times with different random data

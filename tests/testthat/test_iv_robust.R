@@ -1,6 +1,7 @@
 context("estimatr::iv_robust objects")
 
-skip_if_not_installed("estimatr")
+skip_if_not_installed("estimatr", "2.1")
+skip_if_not_installed("mockery")
 
 suppressMessages(library(estimatr, quietly = TRUE))
 
@@ -14,6 +15,9 @@ N <- 200L
 J <- 20L
 cluster <- rep(1:J, each = N / J)
 
+# Fixed effects
+fe <- rnorm(J)[cluster]
+
 # Instruments
 z1 <- rnorm(N)
 z2 <- rnorm(N)
@@ -25,7 +29,7 @@ x_exog <- rnorm(N)
 x_endog <- 0.5 * z1 + 0.3 * z2 + rnorm(N)
 
 # Outcome
-y <- 1 + 2 * x_endog + 0.5 * x_exog + rnorm(N)
+y <- fe + 2 * x_endog + 0.5 * x_exog + rnorm(N)
 
 # Weights
 w <- 1 + rpois(N, lambda = 3)
@@ -94,25 +98,25 @@ y_vec <- mf$y
 
 test_that("model.frame() works for iv_robust.", {
 
-  mf_un <- clubSandwich:::model.frame.iv_robust(iv_un)
+  mf_un <- model.frame(iv_un)
   expect_equal(ncol(mf_un), 5L)  # y, x_endog, x_exog, z1, z2
   expect_true(all(c("y", "x_endog", "x_exog", "z1", "z2") %in% names(mf_un)))
   expect_equal(nrow(mf_un), N)
 
   # Clustered model has (clusters) column
-  mf_cl <- clubSandwich:::model.frame.iv_robust(iv_cl)
-  expect_true("(clusters)" %in% names(mf_cl))
-  expect_equal(mf_cl[["(clusters)"]], dat$cluster)
+  mf_cl <- model.frame(iv_cl)
+  expect_true("(cluster)" %in% names(mf_cl))
+  expect_equal(mf_cl[["(cluster)"]], dat$cluster)
 
   # Weighted model has (weights) column
-  mf_wt <- clubSandwich:::model.frame.iv_robust(iv_wt)
+  mf_wt <- model.frame(iv_wt)
   expect_true("(weights)" %in% names(mf_wt))
 
   # Clustered and weighted model has (clusters) and (weights) columns
-  mf_cl_wt <- clubSandwich:::model.frame.iv_robust(iv_cl_wt)
+  mf_cl_wt <- model.frame(iv_cl_wt)
   expect_true("(weights)" %in% names(mf_cl_wt))
-  expect_true("(clusters)" %in% names(mf_cl_wt))
-  expect_equal(mf_cl[["(clusters)"]], dat$cluster)
+  expect_true("(cluster)" %in% names(mf_cl_wt))
+  expect_equal(mf_cl[["(cluster)"]], dat$cluster)
   
 })
 
@@ -484,11 +488,12 @@ test_that("clubSandwich works with weights of zero.", {
 iv_fe <- iv_robust(
   y ~ x_endog + x_exog | x_exog + z1 + z2,
   data = dat, clusters = cluster,
-  fixed_effects = ~ cluster, se_type = "CR2"
+  fixed_effects = ~ cluster, 
+  se_type = "CR2"
 )
 
 test_that("model.frame() includes fixed-effects variables", {
-  mf_fe <- clubSandwich:::model.frame.iv_robust(iv_fe)
+  mf_fe <- model.frame(iv_fe)
   expect_true("cluster" %in% names(mf_fe))
 })
 
@@ -528,7 +533,7 @@ test_that("model_matrix() FE path agrees without fixest", {
   )
   
   expect_false(fixest_is_available())
-  
+
   XP <- model_matrix(iv_fe)
   F_mat <- model.matrix(~ 0 + cluster, data = dat)
   y_demean <- lm.fit(F_mat, dat$y)$residuals
@@ -611,7 +616,7 @@ test_that("model.frame() handles misaligned NAs between regressor frame and FE f
     fixed_effects = ~ fe_var, se_type = "CR0"
   ))
 
-  mf <- clubSandwich:::model.frame.iv_robust(iv_mis)
+  mf <- model.frame(iv_mis)
 
   expect_equal(nrow(mf), N - 6L)
   expect_true(all(c("x_endog", "x_exog", "fe_var") %in% names(mf)))
@@ -686,3 +691,4 @@ test_that("coef_test() agrees between iv_robust and ivreg", {
   expect_equal(ct_reg, ct_est)
 
 })
+
