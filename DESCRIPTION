@@ -37,6 +37,7 @@ Imports:
     sandwich,
     lifecycle
 Suggests:
+    spelling,
     Formula,
     knitr,
     testthat,

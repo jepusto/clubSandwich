@@ -116,8 +116,8 @@
 #'   
 #' @references
 #' 
-#' Angrist, J. D., and Pischke, J. S. (2014). _Mastering'metrics: the path from
-#' cause to effect_. Princeton University Press, 2014.
+#' Angrist, J. D., and Pischke, J. S. (2014). _Mastering 'Metrics: The Path from
+#' Cause to Effect_. Princeton University Press, 2014.
 #' 
 #' Carpenter, C., & Dobkin, C. (2011). The minimum legal drinking age and public
 #' health. _Journal of Economic Perspectives, 25_(2), 133-156.
