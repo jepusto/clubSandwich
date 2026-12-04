@@ -25,12 +25,14 @@ lm_rob <- lm_robust(
 )
 
 lm_fit_fe <- lm(weight ~ 0 + Time:Diet + Chick, data = ChickWeight)
-lm_rob_fe <- lm_robust(
-  weight ~ Time:Diet, 
-  data = ChickWeight, 
-  clusters = Chick, 
-  fixed_effects = ~ Chick,
-  se_type = "CR2"
+suppressWarnings(
+  lm_rob_fe <- lm_robust(
+    weight ~ Time:Diet, 
+    data = ChickWeight, 
+    clusters = Chick, 
+    fixed_effects = Chick,
+    se_type = "CR2"
+  )
 )
 
 wlm_fit <- lm(weight ~ 0 + Diet + Time:Diet, weights = wt, data = ChickWeight)

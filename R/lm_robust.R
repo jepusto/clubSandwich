@@ -143,7 +143,7 @@ augmented_model_matrix.lm_robust <- function(obj, cluster, inverse_var, ignore_F
   if(!obj$fes) return(NULL)
   
   # get formula for the fixed effects
-  fe_formula <- as.formula(obj$call$fixed_effects)
+  fe_formula <- obj$fixed_effects_formula
   fe_formula <- update(fe_formula, ~ . - 1)
   
   # get model frame and weights
@@ -202,7 +202,7 @@ model_matrix.lm_robust <- function(obj) {
     }
     
     # get fixed effects formula
-    fe_formula <- as.formula(obj$call$fixed_effects)
+    fe_formula <- obj$fixed_effects_formula
     
     # use fixed effects formula to get model matrix for fixed effects,
     # then connect it to the base model matrix

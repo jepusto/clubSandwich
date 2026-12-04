@@ -131,7 +131,7 @@ model_matrix.iv_robust <- function(obj) {
     intercept_Z <- colnames(Z) == "(Intercept)"
     if (any(intercept_Z)) Z <- Z[, !intercept_Z, drop = FALSE]
 
-    fe_formula <- as.formula(obj$call$fixed_effects)
+    fe_formula <- obj$fixed_effects_formula
 
     if (fixest_is_available()) {
       frame <- mf[attr(terms(fe_formula), "term.labels")]
@@ -178,7 +178,7 @@ augmented_model_matrix.iv_robust <- function(obj, cluster, inverse_var, ignore_F
 
   if (!isTRUE(obj$fes)) return(NULL)
 
-  fe_formula <- as.formula(obj$call$fixed_effects)
+  fe_formula <- obj$fixed_effects_formula
   fe_formula <- update(fe_formula, ~ . + 0)
 
   mf <- model.frame(obj)

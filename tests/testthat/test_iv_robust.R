@@ -488,7 +488,8 @@ test_that("clubSandwich works with weights of zero.", {
 iv_fe <- iv_robust(
   y ~ x_endog + x_exog | x_exog + z1 + z2,
   data = dat, clusters = cluster,
-  fixed_effects = ~ cluster, se_type = "CR2"
+  fixed_effects = ~ cluster, 
+  se_type = "CR2"
 )
 
 test_that("model.frame() includes fixed-effects variables", {
