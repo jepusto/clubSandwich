@@ -132,12 +132,12 @@ test_that("vcovCR options work for CR4", {
 })
 
 test_that("CR2 and CR4 are target-unbiased", {
-  expect_true(check_CR(logit_fit, vcov = "CR2", cluster = dat$cluster))
-  expect_true(check_CR(sflogit_fit, vcov = "CR2", cluster = dat$cluster))
-  expect_true(check_CR(plogit_fit, vcov = "CR2", cluster = dat$cluster))
-  expect_true(check_CR(logit_fit, vcov = "CR4", cluster = dat$cluster))
-  expect_true(check_CR(sflogit_fit, vcov = "CR4", cluster = dat$cluster))
-  expect_true(check_CR(plogit_fit, vcov = "CR4", cluster = dat$cluster))
+  check_CR(logit_fit, vcov = "CR2", cluster = dat$cluster)
+  check_CR(sflogit_fit, vcov = "CR2", cluster = dat$cluster)
+  check_CR(plogit_fit, vcov = "CR2", cluster = dat$cluster)
+  check_CR(logit_fit, vcov = "CR4", cluster = dat$cluster)
+  check_CR(sflogit_fit, vcov = "CR4", cluster = dat$cluster)
+  check_CR(plogit_fit, vcov = "CR4", cluster = dat$cluster)
 })
 
 test_that("vcovCR is equivalent to vcovHC when clusters are all of size 1", {

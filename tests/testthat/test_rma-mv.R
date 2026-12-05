@@ -20,8 +20,8 @@ corr_meta <- rma.mv(effectsize ~ males + college + binge, data = corrdat,
 test_that("CR2 t-tests agree with robumeta for correlated effects", {
   
   robu_CR2 <- vcovCR(corr_meta, cluster = corrdat$studyid, target = 1 / corrdat$wt, type = "CR2")
-  expect_true(check_CR(corr_meta, vcov = robu_CR2))
-  # expect_true(check_CR(corr_meta, vcov = "CR4", cluster = corrdat$studyid))
+  check_CR(corr_meta, vcov = robu_CR2)
+  # check_CR(corr_meta, vcov = "CR4", cluster = corrdat$studyid)
   expect_equivalent(as.matrix(robu_CR2), corr_robu$VR.r)
   expect_that(all.equal(as.matrix(vcovCR(corr_meta, cluster = corrdat$studyid, 
                                      inverse_var = TRUE, type = "CR2")), corr_robu$VR.r),
@@ -45,11 +45,11 @@ test_that("CR2 t-tests do not exactly agree with robumeta for hierarchical weigh
   robu_CR2_iv <- vcovCR(hier_meta, type = "CR2", cluster = hierdat$studyid)
   robu_CR2_not <- vcovCR(hier_meta, type = "CR2", cluster = hierdat$studyid,
                          target = hier_robu$data.full$avg.var.eff.size)
-  expect_true(check_CR(hier_meta, vcov = robu_CR2_iv))
-  # expect_true(check_CR(hier_meta, vcov = "CR4"))
-  expect_true(check_CR(hier_meta, vcov = robu_CR2_not))
-  # expect_true(check_CR(hier_meta, vcov = "CR4", 
-  #                      target = hier_robu$data.full$avg.var.eff.size))
+  check_CR(hier_meta, vcov = robu_CR2_iv)
+  # check_CR(hier_meta, vcov = "CR4")
+  check_CR(hier_meta, vcov = robu_CR2_not)
+  # check_CR(hier_meta, vcov = "CR4", 
+  #                      target = hier_robu$data.full$avg.var.eff.size)
   
   expect_that(all.equal(hier_robu$VR.r, as.matrix(robu_CR2_iv), check.attributes=FALSE), is_a("character"))
   expect_that(all.equal(hier_robu$VR.r, as.matrix(robu_CR2_not), check.attributes=FALSE), is_a("character"))
@@ -276,9 +276,8 @@ test_that("clubSandwich works with complicated random effects specifications.", 
   bread_checks <- sapply(mod_list, check_bread, cluster = oswald2013$Study, y = oswald2013$R)
   expect_true(all(bread_checks))
 
-  CR_checks <- sapply(mod_list, check_CR, vcov = "CR2")
-  expect_true(all(CR_checks))
-
+  sapply(mod_list, check_CR, vcov = "CR2")
+  
   m11 <- update(m1, R = list(SSID = R_mat))
   expect_error(findCluster.rma.mv(m11))
   

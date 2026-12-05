@@ -102,18 +102,18 @@ test_that("vcovCR options work for CR4", {
 
 
 test_that("CR2 and CR4 are target-unbiased", {
-  expect_true(check_CR(obj_A1, vcov = "CR2"))
-  expect_true(check_CR(obj_A2, vcov = "CR2"))
-  expect_true(check_CR(obj_B1, vcov = "CR2"))
-  expect_true(check_CR(obj_B2, vcov = "CR2"))
-  expect_true(check_CR(obj_C1, vcov = "CR2"))
-  expect_true(check_CR(obj_C2, vcov = "CR2"))
-  expect_true(check_CR(obj_A1, vcov = "CR4"))
-  expect_true(check_CR(obj_A2, vcov = "CR4"))
-  expect_true(check_CR(obj_B1, vcov = "CR4"))
-  expect_true(check_CR(obj_B2, vcov = "CR4"))
-  expect_true(check_CR(obj_C1, vcov = "CR4"))
-  expect_true(check_CR(obj_C2, vcov = "CR4"))
+  check_CR(obj_A1, vcov = "CR2")
+  check_CR(obj_A2, vcov = "CR2")
+  check_CR(obj_B1, vcov = "CR2")
+  check_CR(obj_B2, vcov = "CR2")
+  check_CR(obj_C1, vcov = "CR2")
+  check_CR(obj_C2, vcov = "CR2")
+  check_CR(obj_A1, vcov = "CR4")
+  check_CR(obj_A2, vcov = "CR4")
+  check_CR(obj_B1, vcov = "CR4")
+  check_CR(obj_B2, vcov = "CR4")
+  check_CR(obj_C1, vcov = "CR4")
+  check_CR(obj_C2, vcov = "CR4")
 })
 
 

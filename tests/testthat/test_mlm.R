@@ -22,10 +22,10 @@ test_that("bread works", {
 
 
 test_that("CR2 and CR4 are target-unbiased", {
-  expect_true(check_CR(lm_fit, vcov = "CR2"))
-  expect_true(check_CR(WLS_fit, vcov = "CR2"))
-  expect_true(check_CR(lm_fit, vcov = "CR4"))
-  expect_true(check_CR(WLS_fit, vcov = "CR4"))
+  check_CR(lm_fit, vcov = "CR2")
+  check_CR(WLS_fit, vcov = "CR2")
+  check_CR(lm_fit, vcov = "CR4")
+  check_CR(WLS_fit, vcov = "CR4")
 })
 
 test_that("vcovCR is mostly equivalent to vcovHC when clusters are all of size 1", {

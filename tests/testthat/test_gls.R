@@ -75,10 +75,10 @@ test_that("vcovCR options work for CR4", {
 
 
 test_that("CR2 and CR4 are target-unbiased", {
-  expect_true(check_CR(lm_AR1, vcov = "CR2"))
-  expect_true(check_CR(lm_AR1_power, vcov = "CR2"))
-  expect_true(check_CR(lm_AR1, vcov = "CR4"))
-  expect_true(check_CR(lm_AR1_power, vcov = "CR4"))
+  check_CR(lm_AR1, vcov = "CR2")
+  check_CR(lm_AR1_power, vcov = "CR2")
+  check_CR(lm_AR1, vcov = "CR4")
+  check_CR(lm_AR1_power, vcov = "CR4")
 })
 
 test_that("get_data works.", {

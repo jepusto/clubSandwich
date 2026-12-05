@@ -64,8 +64,7 @@ check_CR <- function(obj, vcov, ..., tol = .Machine$double.eps^0.5) {
 
   MXWTWXM <- Map(function(xw, theta) M %*% as.matrix(xw %*% theta %*% t(xw)) %*% M, 
                     xw = XW_list, theta = Theta_list)
-  eq <- all.equal(E_CRj, MXWTWXM, tolerance = tol)
-  if (all(eq==TRUE)) TRUE else list(E_CRj = E_CRj, target = MXWTWXM)
+  testthat::expect_equal(E_CRj, MXWTWXM, tolerance = tol)
 }
 
 

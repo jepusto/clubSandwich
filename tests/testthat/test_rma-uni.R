@@ -18,8 +18,8 @@ corr_meta <- rma(effectsize ~ males + college + binge, data = corrdat,
 
 test_that("CR2 t-tests agree with robumeta for correlated effects", {
   robu_CR2 <- vcovCR(corr_meta, cluster = corrdat$studyid, target = 1 / corrdat$wt, type = "CR2")
-  expect_true(check_CR(corr_meta, vcov = robu_CR2))
-  # expect_true(check_CR(corr_meta, vcov = "CR4", cluster = corrdat$studyid))
+  check_CR(corr_meta, vcov = robu_CR2)
+  # check_CR(corr_meta, vcov = "CR4", cluster = corrdat$studyid)
   expect_equivalent(as.matrix(robu_CR2), corr_robu$VR.r)
   expect_equivalent(as.matrix(vcovCR(corr_meta, cluster = corrdat$studyid, 
                                      inverse_var = TRUE, type = "CR2")), corr_robu$VR.r)
@@ -42,11 +42,11 @@ test_that("CR2 t-tests agree with robumeta for user weighting", {
   robu_CR2_iv <- vcovCR(hier_meta, type = "CR2", cluster = hierdat$studyid)
   robu_CR2_not <- vcovCR(hier_meta, type = "CR2", cluster = hierdat$studyid,
                          target = hier_robu$data.full$avg.var.eff.size)
-  expect_true(check_CR(hier_meta, vcov = robu_CR2_iv))
-  # expect_true(check_CR(hier_meta, vcov = "CR4", cluster = hierdat$studyid))
-  expect_true(check_CR(hier_meta, vcov = robu_CR2_not))
-  # expect_true(check_CR(hier_meta, vcov = "CR4", cluster = hierdat$studyid,
-  #                      target = hier_robu$data.full$avg.var.eff.size))
+  check_CR(hier_meta, vcov = robu_CR2_iv)
+  # check_CR(hier_meta, vcov = "CR4", cluster = hierdat$studyid)
+  check_CR(hier_meta, vcov = robu_CR2_not)
+  # check_CR(hier_meta, vcov = "CR4", cluster = hierdat$studyid,
+  #                      target = hier_robu$data.full$avg.var.eff.size)
 
   expect_that(all.equal(hier_robu$VR.r, as.matrix(robu_CR2_iv)), is_a("character"))
   expect_equivalent(hier_robu$VR.r, as.matrix(robu_CR2_not))
@@ -158,7 +158,7 @@ test_that("vcovCR works with intercept-only model and user-specified weights.", 
   expect_equal(meta_rob$dfs, club_rob$df_t)
   expect_equal(meta_rob$pval, club_rob$p_t)
   
-  expect_true(check_CR(res, vcov = "CR2", cluster = dat$trial))
+  check_CR(res, vcov = "CR2", cluster = dat$trial)
   test_uni <- coef_test(res, vcov="CR2", cluster=dat$trial, test = "All")
   
   
@@ -170,7 +170,7 @@ test_that("vcovCR works with intercept-only model and user-specified weights.", 
   expect_equal(meta_rob$dfs, club_rob$df_t)
   expect_equal(meta_rob$pval, club_rob$p_t)
   
-  expect_true(check_CR(res, vcov = "CR2"))
+  check_CR(res, vcov = "CR2")
   test_mv <- coef_test(res, vcov="CR2", test = "All")
   
   expect_equal(test_uni, test_mv, tolerance = 10^-5)

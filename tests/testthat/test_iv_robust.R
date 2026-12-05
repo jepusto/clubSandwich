@@ -360,15 +360,14 @@ test_that("vcovCR options work for CR4.", {
 # -------------------------------------------------
 
 test_that("CR2 is target-unbiased.", {
-
-  expect_true(check_CR(iv_un, vcov = "CR2", cluster = dat$cluster))
-  expect_true(check_CR(iv_wt, vcov = "CR2", cluster = dat$cluster))
+  check_CR(iv_un, vcov = "CR2", cluster = dat$cluster)
+  check_CR(iv_wt, vcov = "CR2", cluster = dat$cluster)
 })
 
 test_that("CR4 is target-unbiased.", {
   skip("Need to understand target-unbiasedness for iv_robust objects.")
-  expect_true(check_CR(iv_un, vcov = "CR4", cluster = dat$cluster))
-  expect_true(check_CR(iv_wt, vcov = "CR4", cluster = dat$cluster))
+  check_CR(iv_un, vcov = "CR4", cluster = dat$cluster)
+  check_CR(iv_wt, vcov = "CR4", cluster = dat$cluster)
 })
 
 
@@ -561,7 +560,7 @@ test_that("bread() works with fixed effects", {
 })
 
 test_that("CR2 is target-unbiased with fixed effects", {
-  expect_true(check_CR(iv_fe, vcov = "CR2"))
+  check_CR(iv_fe, vcov = "CR2")
 })
 
 test_that("vcovCR matches iv_robust$vcov for FE model with se_type='CR0'", {

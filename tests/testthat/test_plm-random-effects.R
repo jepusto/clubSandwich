@@ -174,14 +174,14 @@ test_that("vcovCR options work for CR4", {
 
 test_that("CR2 and CR4 are target-unbiased", {
   
-  expect_true(check_CR(plm_individual, vcov = "CR2"))
-  expect_true(check_CR(plm_individual, vcov = "CR4"))
+  check_CR(plm_individual, vcov = "CR2")
+  check_CR(plm_individual, vcov = "CR4")
   
-  expect_true(check_CR(plm_time, vcov = "CR2"))
-  expect_true(check_CR(plm_time, vcov = "CR4"))
+  check_CR(plm_time, vcov = "CR2")
+  check_CR(plm_time, vcov = "CR4")
   
-  expect_true(check_CR(plm_nested, vcov = "CR2"))
-  expect_true(check_CR(plm_nested, vcov = "CR4"))
+  check_CR(plm_nested, vcov = "CR2")
+  check_CR(plm_nested, vcov = "CR4")
   
 })
 

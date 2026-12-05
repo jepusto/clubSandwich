@@ -69,8 +69,7 @@ test_that("vcovCR options work for CR2", {
 
 test_that("CR2 is target-unbiased", {
   
-  CR2_checks <- mapply(check_CR, obj = objects, vcov = CR2_mats)
-  expect_true(all(CR2_checks))
+  mapply(check_CR, obj = objects, vcov = CR2_mats)
 })
 
 

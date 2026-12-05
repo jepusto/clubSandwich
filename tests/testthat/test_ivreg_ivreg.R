@@ -133,14 +133,14 @@ test_that("vcovCR options work for CR4", {
 
 
 test_that("CR2 is target-unbiased", {
-  expect_true(check_CR(obj_un, vcov = "CR2", cluster = Cigs$state))
-  expect_true(check_CR(obj_wt, vcov = "CR2", cluster = Cigs$state))
+  check_CR(obj_un, vcov = "CR2", cluster = Cigs$state)
+  check_CR(obj_wt, vcov = "CR2", cluster = Cigs$state)
 })
 
 test_that("CR4 is target-unbiased", {
   skip("Need to understand target-unbiasedness for ivreg objects.")
-  expect_true(check_CR(obj_un, vcov = "CR4", cluster = Cigs$state))
-  expect_true(check_CR(obj_wt, vcov = "CR4", cluster = Cigs$state))
+  check_CR(obj_un, vcov = "CR4", cluster = Cigs$state)
+  check_CR(obj_wt, vcov = "CR4", cluster = Cigs$state)
 })
 
 test_that("vcovCR is equivalent to vcovHC (with HC0 or HC1) when clusters are all of size 1", {

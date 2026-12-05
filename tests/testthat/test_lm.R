@@ -122,10 +122,10 @@ test_that("vcovCR options work for CR4", {
 
 
 test_that("CR2 and CR4 are target-unbiased", {
-  expect_true(check_CR(lm_fit, vcov = "CR2", cluster = dat$cluster))
-  expect_true(check_CR(WLS_fit, vcov = "CR2", cluster = dat$cluster))
-  expect_true(check_CR(lm_fit, vcov = "CR4", cluster = dat$cluster))
-  expect_true(check_CR(WLS_fit, vcov = "CR4", cluster = dat$cluster))
+  check_CR(lm_fit, vcov = "CR2", cluster = dat$cluster)
+  check_CR(WLS_fit, vcov = "CR2", cluster = dat$cluster)
+  check_CR(lm_fit, vcov = "CR4", cluster = dat$cluster)
+  check_CR(WLS_fit, vcov = "CR4", cluster = dat$cluster)
 })
 
 test_that("vcovCR is equivalent to vcovHC when clusters are all of size 1", {
@@ -334,7 +334,7 @@ test_that("vcovCR works with intercept-only model and user-specified weights.", 
   df <- M^2 / sum(tcrossprod(ai^2 * wi^2) * (pi_theta_pj^2))
   
   expect_true(check_bread(lm_int, cluster = dat$row, y = dat$y))
-  expect_true(check_CR(lm_int, vcov = "CR2", cluster = dat$row))
+  check_CR(lm_int, vcov = "CR2", cluster = dat$row)
   expect_equal(sqrt(V_hand), HC_un$SE)
   expect_equal(df, HC_un$df_Satt)
   expect_equal(Inf, HC_un$df_z)
@@ -354,7 +354,7 @@ test_that("vcovCR works with intercept-only model and user-specified weights.", 
   df <- M^2 / sum(tcrossprod(a_j^2 * w_j^2) * (pi_theta_pj^2))
   
   expect_true(check_bread(lm_int, cluster = dat$cluster, y = dat$y))
-  expect_true(check_CR(lm_int, vcov = "CR2", cluster = dat$cluster))
+  check_CR(lm_int, vcov = "CR2", cluster = dat$cluster)
   expect_equal(sqrt(V_hand), CR_un$SE)
   expect_equal(df, CR_un$df_Satt)
   expect_equal(Inf, CR_un$df_z)
@@ -380,7 +380,7 @@ test_that("vcovCR works with intercept-only model and user-specified weights.", 
   df <- M^2 / sum(tcrossprod(ai^2 * wi^2) * (pi_theta_pj^2))
   
   expect_true(check_bread(WLS_int, cluster = dat$row, y = dat$y))
-  expect_true(check_CR(WLS_int, vcov = "CR2", cluster = dat$row))
+  check_CR(WLS_int, vcov = "CR2", cluster = dat$row)
   expect_equal(sqrt(V_hand), HC_wt$SE)
   expect_equal(df, HC_wt$df_Satt)
   expect_equal(Inf, HC_wt$df_z)
@@ -399,7 +399,7 @@ test_that("vcovCR works with intercept-only model and user-specified weights.", 
   df <- M^2 / sum(tcrossprod(a_j^2 * w_j^2) * (pi_theta_pj^2))
   
   expect_true(check_bread(WLS_int, cluster = dat$cluster, y = dat$y))
-  expect_true(check_CR(WLS_int, vcov = "CR2", cluster = dat$cluster))
+  check_CR(WLS_int, vcov = "CR2", cluster = dat$cluster)
   expect_equal(sqrt(V_hand), CR_wt$SE, tolerance = 10^-3)
   expect_equal(df, CR_wt$df_Satt, tolerance = 10^-3)
   expect_equal(Inf, CR_wt$df_z)

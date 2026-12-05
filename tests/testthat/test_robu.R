@@ -54,8 +54,8 @@ corr_small <- robu(effectsize ~ males + college + binge, data = corrdat,
 
 test_that("CR2 t-tests agree with robumeta for correlated effects", {
   robu_CR2 <- vcovCR(corr_small, type = "CR2")
-  expect_true(check_CR(corr_small, vcov = robu_CR2))
-  # expect_true(check_CR(corr_small, vcov = "CR4"))
+  check_CR(corr_small, vcov = robu_CR2)
+  # check_CR(corr_small, vcov = "CR4")
 
   CR2_ttests <- coef_test(corr_small, vcov = robu_CR2, test = "Satterthwaite")
   expect_equivalent(corr_small$VR.r, as.matrix(robu_CR2))
@@ -87,8 +87,8 @@ hier_small <- robu(effectsize ~ binge + followup + sreport + age,
 
 test_that("CR2 t-tests agree with robumeta for hierarchical effects", {
   robu_CR2 <- vcovCR(hier_small, type = "CR2")
-  expect_true(check_CR(hier_small, vcov = robu_CR2))
-  # expect_true(check_CR(hier_small, vcov = "CR4"))
+  check_CR(hier_small, vcov = robu_CR2)
+  # check_CR(hier_small, vcov = "CR4")
 
   CR2_ttests <- coef_test(hier_small, vcov = robu_CR2, test = "Satterthwaite")
   
@@ -126,7 +126,7 @@ test_that("CR2 t-tests agree with robumeta for user weighting", {
   expect_equivalent(coef_CS(user_lm), coef(user_lm))
   
   robu_CR2 <- vcovCR(user_small, type = "CR2")
-  expect_true(check_CR(user_small, vcov = robu_CR2))
+  check_CR(user_small, vcov = robu_CR2)
   
   expect_equivalent(user_small$VR.r, as.matrix(robu_CR2))
   
@@ -178,8 +178,8 @@ test_that("dropoutPrevention tests replicate Tipton & Pustejovsky (2015) - full 
                   data = dropoutPrevention, studynum = studyID, var.eff.size = varLOR, modelweights = "HIER")
   
   m3_hier_CR2 <- vcovCR(m3_hier, cluster = dropoutPrevention$studyID, type = "CR2")
-  expect_true(check_CR(m3_hier, vcov = m3_hier_CR2))
-  # expect_true(check_CR(m3_hier, vcov = "CR4"))
+  check_CR(m3_hier, vcov = m3_hier_CR2)
+  # check_CR(m3_hier, vcov = "CR4")
   CR2_ttests <- coef_test(m3_hier, vcov = m3_hier_CR2, test = "Satterthwaite")
   
   expect_equivalent(m3_hier$VR.r, as.matrix(m3_hier_CR2))
@@ -217,7 +217,7 @@ test_that("dropoutPrevention tests replicate Tipton & Pustejovsky (2015) - reduc
 
   
   m3_hier_CR2 <- vcovCR(m3_hier, cluster = dp_subset$studyID, type = "CR2")
-  expect_true(check_CR(m3_hier, vcov = m3_hier_CR2))
+  check_CR(m3_hier, vcov = m3_hier_CR2)
   
   CR2_ttests <- coef_test(m3_hier, vcov = m3_hier_CR2, test = "Satterthwaite")
   
@@ -364,7 +364,7 @@ test_that("CR0 and CR2 agree with robumeta for user weighting with some zeros.",
   expect_equivalent(coef_CS(user_lm), coef(user_lm))
   
   robu_CR2 <- vcovCR(user_small, type = "CR2")
-  expect_true(check_CR(user_small, vcov = robu_CR2))
+  check_CR(user_small, vcov = robu_CR2)
   
   target <- user_small$data.full$avg.var.eff.size
   

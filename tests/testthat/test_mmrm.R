@@ -162,18 +162,18 @@ test_that("vcovCR options work for CR4", {
 
 test_that("CR2 and CR4 are target-unbiased", {
   # fev_data models
-  expect_true(check_CR(obj_us, vcov = "CR2"))
-  expect_true(check_CR(obj_us, vcov = "CR4"))
-  expect_true(check_CR(obj_toep, vcov = "CR2"))
-  expect_true(check_CR(obj_toep, vcov = "CR4"))
+  check_CR(obj_us, vcov = "CR2")
+  check_CR(obj_us, vcov = "CR4")
+  check_CR(obj_toep, vcov = "CR2")
+  check_CR(obj_toep, vcov = "CR4")
 
   # BodyWeight
-  expect_true(check_CR(obj_bw, vcov = "CR2"))
-  expect_true(check_CR(obj_bw, vcov = "CR4"))
+  check_CR(obj_bw, vcov = "CR2")
+  check_CR(obj_bw, vcov = "CR4")
 
   # Orthodont
-  expect_true(check_CR(obj_orth, vcov = "CR2"))
-  expect_true(check_CR(obj_orth, vcov = "CR4"))
+  check_CR(obj_orth, vcov = "CR2")
+  check_CR(obj_orth, vcov = "CR4")
 })
 
 
@@ -188,8 +188,8 @@ test_that("grouped covariance model works", {
   expect_equal(vcovCR(obj_grouped, cluster = cluster_grouped, type = "CR2"), CR2_grouped)
 
   # CR2 and CR4 are target-unbiased for grouped model
-  expect_true(check_CR(obj_grouped, vcov = "CR2"))
-  expect_true(check_CR(obj_grouped, vcov = "CR4"))
+  check_CR(obj_grouped, vcov = "CR2")
+  check_CR(obj_grouped, vcov = "CR4")
 
   # coef_test works on grouped model
   test_grouped <- coef_test(obj_grouped, vcov = "CR2")
