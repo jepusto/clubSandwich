@@ -37,7 +37,7 @@ w_pos <- w[w > 0]
 
 dat <- data.frame(
   y = y, x_endog = x_endog, x_exog = x_exog,
-  z1 = z1, z2 = z2, w = w, cluster = cluster
+  z1 = z1, z2 = z2, w = w, cluster = cluster, FE = cluster
 )
 
 CR_types <- paste0("CR", 0:4)
@@ -76,12 +76,29 @@ iv_cl_stata <- iv_robust(
   data = dat, clusters = cluster, se_type = "stata"
 )
 
-# Weighted, no clusters in call
+# Weighted, clusters in call
 iv_cl_wt <- iv_robust(
   y ~ x_endog + x_exog | x_exog + z1 + z2,
   data = dat, 
   weights = w,
   clusters = cluster
+)
+
+iv_fe <- iv_robust(
+  y ~ x_endog + x_exog | x_exog + z1 + z2,
+  fixed_effects = ~ FE, 
+  data = dat, clusters = cluster, 
+  se_type = "CR0"
+)
+
+# Weighted, clusters in call
+iv_fe_wt <- iv_robust(
+  y ~ x_endog + x_exog | x_exog + z1 + z2,
+  fixed_effects = ~ FE, 
+  data = dat, 
+  weights = w,
+  clusters = cluster,
+  se_type = "CR0"
 )
 
 
@@ -117,7 +134,20 @@ test_that("model.frame() works for iv_robust.", {
   mf_cl_wt <- model.frame(iv_cl_wt)
   expect_true("(weights)" %in% names(mf_cl_wt))
   expect_true("(cluster)" %in% names(mf_cl_wt))
-  expect_equal(mf_cl[["(cluster)"]], dat$cluster)
+  expect_equal(mf_cl_wt[["(cluster)"]], dat$cluster)
+  
+  # fixed effects  model has (clusters) and fixed_effects columns
+  mf_fe <- model.frame(iv_fe)
+  expect_true("(cluster)" %in% names(mf_fe))
+  expect_true("FE" %in% names(mf_fe))
+  expect_equal(mf_fe[["(cluster)"]], dat$cluster)
+  
+  # weighted fixed effects  model has (clusters) and fixed_effects columns
+  mf_fe_wt <- model.frame(iv_fe_wt)
+  expect_true("(weights)" %in% names(mf_fe_wt))
+  expect_true("(cluster)" %in% names(mf_fe_wt))
+  expect_true("FE" %in% names(mf_fe_wt))
+  expect_equal(mf_fe_wt[["(cluster)"]], dat$cluster)
   
 })
 
@@ -135,6 +165,14 @@ test_that("model_matrix() returns projected matrix with correct dimensions.", {
   mmw <- model_matrix(iv_wt)
   expect_identical(dim(mmw), c(sum(w > 0),ncol(X)))
   expect_equal(colnames(mmw), colnames(X))
+
+  mm_fe <- model_matrix(iv_fe)
+  expect_identical(dim(mm_fe), c(N,ncol(X) - 1L))
+  expect_equal(colnames(mm_fe), colnames(X)[-1])
+  
+  mm_fe_wt <- model_matrix(iv_fe_wt)
+  expect_identical(dim(mm_fe_wt), c(sum(w > 0),ncol(X) - 1L))
+  expect_equal(colnames(mm_fe_wt), colnames(X)[-1])
   
 })
 
@@ -151,6 +189,31 @@ test_that("model_matrix() agrees with manual projection.", {
   XZ_wt <- model_matrix(iv_wt)
   ZwZ_inv <- chol2inv(chol(crossprod(Z, w * Z)))
   XZ_check <- Z[w > 0,] %*% ZwZ_inv %*% crossprod(Z, w * X)
+  
+  expect_equal(XZ_wt, XZ_check, check.attributes = FALSE)
+  
+})
+
+test_that("model_matrix() agrees with manual projection in models with fixed effects.", {
+  
+  
+  # Unweighted model
+  Xp <- fixest::demean(X = X[,-1], f = cluster)
+  Zp <- fixest::demean(X = Z[,-1], f = cluster)
+  
+  XZ <- model_matrix(iv_fe)
+  ZtZ_inv <- chol2inv(chol(crossprod(Zp)))
+  XZ_check <- Zp %*% ZtZ_inv %*% crossprod(Zp, Xp)
+  
+  expect_equal(XZ, XZ_check, check.attributes = FALSE)
+  
+  # Weighted model
+  Xp <- fixest::demean(X = X[,-1], f = cluster, weights = w)
+  Zp <- fixest::demean(X = Z[,-1], f = cluster, weights = w)
+  
+  XZ_wt <- model_matrix(iv_fe_wt)
+  ZwZ_inv <- chol2inv(chol(crossprod(Zp, w * Zp)))
+  XZ_check <- Zp[w > 0,] %*% ZwZ_inv %*% crossprod(Zp, w * Xp)
   
   expect_equal(XZ_wt, XZ_check, check.attributes = FALSE)
   
