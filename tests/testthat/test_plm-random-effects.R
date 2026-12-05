@@ -113,15 +113,15 @@ test_that("nested effects agree with lmer", {
 
 test_that("bread works", {
   
-  expect_true(check_bread(plm_individual, 
-                          cluster = findCluster.plm(plm_individual), 
-                          y = plm_individual$model$inv))
-  expect_true(check_bread(plm_time, 
-                          cluster = findCluster.plm(plm_time), 
-                          y = plm_time$model$"log(gsp)"))
-  expect_true(check_bread(plm_nested, 
-                          cluster = findCluster.plm(plm_nested), 
-                          y = plm_nested$model$"log(gsp)"))
+  check_bread(plm_individual, 
+              cluster = findCluster.plm(plm_individual), 
+              y = plm_individual$model$inv)
+  check_bread(plm_time, 
+              cluster = findCluster.plm(plm_time), 
+              y = plm_time$model$"log(gsp)")
+  check_bread(plm_nested, 
+              cluster = findCluster.plm(plm_nested), 
+              y = plm_nested$model$"log(gsp)")
 })
 
 test_that("CR0 and CR1S agree with arellano vcov", {

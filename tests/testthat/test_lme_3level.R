@@ -26,12 +26,13 @@ objects <- list(A1 = obj_A1, A2 = obj_A2, A3 = obj_A3, A4 = obj_A4)
 CR2_mats <- lapply(objects, vcovCR, type = "CR2")
 
 test_that("bread works", {
-  bread_checks <- lapply(objects, check_bread, cluster = egsingle$schoolid, y = egsingle$math)
-  expect_true(all(unlist(bread_checks)))
+  
+  lapply(objects, check_bread, cluster = egsingle$schoolid, y = egsingle$math)
   
   obj_vcovs <- lapply(objects, vcov)
   obj_bread <- lapply(objects, function(obj) obj$sigma^2 * sandwich::bread(obj) / v_scale(obj))
   expect_equal(obj_vcovs, obj_bread)
+  
 })
 
 

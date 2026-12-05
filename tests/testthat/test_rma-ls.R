@@ -13,7 +13,7 @@ res <- rma(yi, vi, mods = ~ ni100 + meta, scale = ~ ni100 + imag, data = dat)
 
 
 test_that("bread works", {
-  expect_true(check_bread(res, cluster = dat$id, y = dat$yi))
+  check_bread(res, cluster = dat$id, y = dat$yi)
   vcov_mat <- bread(res) / nobs(res)
   attr(vcov_mat, "dimnames") <- attr(vcov(res)$beta, "dimnames")
   expect_equal(vcov(res)$beta, vcov_mat)

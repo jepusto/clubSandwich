@@ -57,7 +57,7 @@ test_that("CR2 t-tests agree with robumeta for user weighting", {
 })
 
 test_that("bread works", {
-  expect_true(check_bread(corr_meta, cluster = corrdat$studyid, y = corrdat$effectsize))
+  check_bread(corr_meta, cluster = corrdat$studyid, y = corrdat$effectsize)
   X <- model_matrix(corr_meta)
   W <- corr_meta$weights
   V <- corr_meta$vi
@@ -65,7 +65,7 @@ test_that("bread works", {
   attr(vcov_corr, "dimnames") <- attr(vcov(corr_meta), "dimnames")
   expect_equal(vcov(corr_meta), vcov_corr)
 
-  expect_true(check_bread(hier_meta, cluster = hierdat$studyid, y = hierdat$effectsize))
+  check_bread(hier_meta, cluster = hierdat$studyid, y = hierdat$effectsize)
   expect_equal(vcov(hier_meta), bread(hier_meta) / nobs(hier_meta))
 })
 

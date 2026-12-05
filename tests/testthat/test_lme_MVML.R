@@ -45,12 +45,13 @@ objects <- list(MVML_full = MVML_full, MVML_diag = MVML_diag, gls = gls_full)
 CR2_mats <- lapply(objects, vcovCR, type = "CR2")
 
 test_that("bread works", {
-  bread_checks <- lapply(objects, check_bread, cluster = dat$id, y = dat$y)
-  expect_true(all(unlist(bread_checks)))
   
+  lapply(objects, check_bread, cluster = dat$id, y = dat$y)
+
   obj_vcovs <- lapply(objects, vcov)
   obj_bread <- lapply(objects, function(obj) obj$sigma^2 * sandwich::bread(obj) / v_scale(obj))
   expect_equal(obj_vcovs, obj_bread)
+  
 })
 
 

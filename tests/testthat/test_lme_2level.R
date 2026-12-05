@@ -16,11 +16,11 @@ obj_A4 <- update(obj_A2, correlation = corExp(form = ~ Time))
 obj_B <- lme(distance ~ age, random = ~ age, data = Orthodont)
 
 test_that("bread works", {
-  expect_true(check_bread(obj_A, cluster = BodyWeight$Rat, y = BodyWeight$weight))
-  expect_true(check_bread(obj_A2, cluster = BodyWeight$Rat, y = BodyWeight$weight, tol = 5 * 10^-5))
-  expect_true(check_bread(obj_A3, cluster = BodyWeight$Rat, y = BodyWeight$weight))
-  expect_true(check_bread(obj_A4, cluster = BodyWeight$Rat, y = BodyWeight$weight))
-  expect_true(check_bread(obj_B, cluster = Orthodont$Subject, y = Orthodont$distance))
+  check_bread(obj_A, cluster = BodyWeight$Rat, y = BodyWeight$weight)
+  check_bread(obj_A2, cluster = BodyWeight$Rat, y = BodyWeight$weight, tol = 5 * 10^-5)
+  check_bread(obj_A3, cluster = BodyWeight$Rat, y = BodyWeight$weight)
+  check_bread(obj_A4, cluster = BodyWeight$Rat, y = BodyWeight$weight)
+  check_bread(obj_B, cluster = Orthodont$Subject, y = Orthodont$distance)
   
   expect_equal(vcov(obj_A), obj_A$sigma^2 * bread(obj_A) / v_scale(obj_A))
   expect_equal(vcov(obj_A2), obj_A2$sigma^2 * bread(obj_A2) / v_scale(obj_A2))

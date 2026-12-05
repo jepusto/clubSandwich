@@ -28,12 +28,12 @@ obj_C2 <- lmer(math ~ year * size + female + black + hispanic + (year | schoolid
 
 test_that("bread works", {
   
-  expect_true(check_bread(obj_A1, cluster = sleepstudy$Subject, y = sleepstudy$Reaction))
-  expect_true(check_bread(obj_A2, cluster = sleepstudy$Subject, y = sleepstudy$Reaction))
-  expect_true(check_bread(obj_B1, cluster = Orthodont$Subject, y = Orthodont$distance))
-  expect_true(check_bread(obj_B2, cluster = Orthodont$Subject, y = Orthodont$distance))
-  expect_true(check_bread(obj_C1, cluster = egsingle$schoolid, y = egsingle$math))
-  expect_true(check_bread(obj_C2, cluster = egsingle$schoolid, y = egsingle$math))
+  check_bread(obj_A1, cluster = sleepstudy$Subject, y = sleepstudy$Reaction)
+  check_bread(obj_A2, cluster = sleepstudy$Subject, y = sleepstudy$Reaction)
+  check_bread(obj_B1, cluster = Orthodont$Subject, y = Orthodont$distance)
+  check_bread(obj_B2, cluster = Orthodont$Subject, y = Orthodont$distance)
+  check_bread(obj_C1, cluster = egsingle$schoolid, y = egsingle$math)
+  check_bread(obj_C2, cluster = egsingle$schoolid, y = egsingle$math)
   
   expect_equal(as.matrix(vcov(obj_A1)), bread(obj_A1) * getME(obj_A1, "sigma")^2 / v_scale(obj_A1))
   expect_equal(as.matrix(vcov(obj_A2)), bread(obj_A2) * getME(obj_A2, "sigma")^2 / v_scale(obj_A2))

@@ -87,14 +87,14 @@ cluster_orth <- droplevels(as.factor(ff_orth[[obj_orth$formula_parts$subject_var
 
 test_that("bread works for weighted models", {
   # fev_data weighted models
-  expect_true(check_bread(obj_us, cluster = cluster_us, y = ff_us$FEV1))
-  expect_true(check_bread(obj_toep, cluster = cluster_toep, y = ff_toep$FEV1))
+  check_bread(obj_us, cluster = cluster_us, y = ff_us$FEV1)
+  check_bread(obj_toep, cluster = cluster_toep, y = ff_toep$FEV1)
 
   # BodyWeight weighted model
-  expect_true(check_bread(obj_bw, cluster = cluster_bw, y = ff_bw$weight))
+  check_bread(obj_bw, cluster = cluster_bw, y = ff_bw$weight)
 
   # Orthodont weighted model
-  expect_true(check_bread(obj_orth, cluster = cluster_orth, y = ff_orth$distance))
+  check_bread(obj_orth, cluster = cluster_orth, y = ff_orth$distance)
 
   # Verify bread formula: vcov(obj) = bread(obj) / v_scale(obj)
   expect_equal(vcov(obj_us), bread(obj_us) / v_scale(obj_us))
@@ -240,7 +240,7 @@ test_that("CR2 and CR4 are target-unbiased for weighted models", {
 
 test_that("grouped covariance model works for weighted models", {
   # bread works for weighted grouped model
-  expect_true(check_bread(obj_grouped, cluster = cluster_grouped, y = ff_grouped$FEV1))
+  check_bread(obj_grouped, cluster = cluster_grouped, y = ff_grouped$FEV1)
   expect_equal(vcov(obj_grouped), bread(obj_grouped) / v_scale(obj_grouped))
 
   # CR2 produces a valid vcovCR object

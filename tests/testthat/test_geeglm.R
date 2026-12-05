@@ -80,16 +80,16 @@ geeglm_fix <- geeglm(yvar ~ tvar + x1 + x2,
 
 test_that("bread works", {
   
-  expect_true(check_bread(geeglm_AR1_wav, cluster = simdatPerm$idvar, y = simdatPerm$yvar, tol = 1e-5))
-  expect_true(check_bread(geeglm_AR1, cluster = simdat$idvar, y = simdat$yvar, tol = 1e-5))
-  expect_true(check_bread(geeglm_ind, cluster = simdat$idvar, y = simdat$yvar, tol = 1e-5))
-  expect_true(check_bread(geeglm_exch, cluster = simdat$idvar, y = simdat$yvar, tol = 1e-5))
-  expect_true(check_bread(geeglm_exch2, cluster = simdat$idvar2, y = simdat$yvar, tol = 1e-5))
-  expect_true(check_bread(geeglm_unstr, cluster = simdat$idvar, y = simdat$yvar, tol = 1e-5))
-  expect_true(check_bread(geeglm_unstr2, cluster = simdat$idvar2, y = simdat$yvar, tol = 1e-5))
-  expect_true(check_bread(geeglm_user, cluster = simdat$idvar, y = simdat$yvar, tol = 1e-5))
-  expect_true(check_bread(geeglm_toep, cluster = simdat$idvar, y = simdat$yvar, tol = 1e-5))
-  expect_true(check_bread(geeglm_fix, cluster = simdat$idvar, y = simdat$yvar, tol = 1e-5))
+  check_bread(geeglm_AR1_wav, cluster = simdatPerm$idvar, y = simdatPerm$yvar, tol = 1e-5)
+  check_bread(geeglm_AR1, cluster = simdat$idvar, y = simdat$yvar, tol = 1e-5)
+  check_bread(geeglm_ind, cluster = simdat$idvar, y = simdat$yvar, tol = 1e-5)
+  check_bread(geeglm_exch, cluster = simdat$idvar, y = simdat$yvar, tol = 1e-5)
+  check_bread(geeglm_exch2, cluster = simdat$idvar2, y = simdat$yvar, tol = 1e-5)
+  check_bread(geeglm_unstr, cluster = simdat$idvar, y = simdat$yvar, tol = 1e-5)
+  check_bread(geeglm_unstr2, cluster = simdat$idvar2, y = simdat$yvar, tol = 1e-5)
+  check_bread(geeglm_user, cluster = simdat$idvar, y = simdat$yvar, tol = 1e-5)
+  check_bread(geeglm_toep, cluster = simdat$idvar, y = simdat$yvar, tol = 1e-5)
+  check_bread(geeglm_fix, cluster = simdat$idvar, y = simdat$yvar, tol = 1e-5)
   
 })
 

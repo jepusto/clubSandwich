@@ -82,14 +82,14 @@ CR_types <- paste0("CR", 0:4)
 
 test_that("bread works", {
   # fev_data models
-  expect_true(check_bread(obj_us, cluster = cluster_us, y = ff_us$FEV1))
-  expect_true(check_bread(obj_toep, cluster = cluster_toep, y = ff_toep$FEV1))
+  check_bread(obj_us, cluster = cluster_us, y = ff_us$FEV1)
+  check_bread(obj_toep, cluster = cluster_toep, y = ff_toep$FEV1)
 
   # BodyWeight model
-  expect_true(check_bread(obj_bw, cluster = cluster_bw, y = ff_bw$weight))
+  check_bread(obj_bw, cluster = cluster_bw, y = ff_bw$weight)
 
   # Orthodont model
-  expect_true(check_bread(obj_orth, cluster = cluster_orth, y = ff_orth$distance))
+  check_bread(obj_orth, cluster = cluster_orth, y = ff_orth$distance)
 
   # Verify bread formula: vcov(obj) = bread(obj) / v_scale(obj)
   expect_equal(vcov(obj_us), bread(obj_us) / v_scale(obj_us))
@@ -179,7 +179,7 @@ test_that("CR2 and CR4 are target-unbiased", {
 
 test_that("grouped covariance model works", {
   # bread works for grouped model
-  expect_true(check_bread(obj_grouped, cluster = cluster_grouped, y = ff_grouped$FEV1))
+  check_bread(obj_grouped, cluster = cluster_grouped, y = ff_grouped$FEV1)
   expect_equal(vcov(obj_grouped), bread(obj_grouped) / v_scale(obj_grouped))
 
   # CR2 produces a valid vcovCR object

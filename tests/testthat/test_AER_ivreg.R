@@ -62,11 +62,11 @@ test_that("Basic calculations from ivreg agree for weighted model.", {
 
 test_that("bread works", {
   
-  expect_true(check_bread(obj_un, cluster = Cigs$state, y = log(Cigs$packs)))
+  check_bread(obj_un, cluster = Cigs$state, y = log(Cigs$packs))
   tsls_vcov <- bread(obj_un) * summary(obj_un)$sigma^2 / v_scale(obj_un)
   expect_equal(vcov(obj_un), tsls_vcov)
   
-  expect_true(check_bread(obj_wt, cluster = Cigs$state, y = log(Cigs$packs)))
+  check_bread(obj_wt, cluster = Cigs$state, y = log(Cigs$packs))
   wtsls_vcov <- bread(obj_wt) * summary(obj_wt)$sigma^2 / v_scale(obj_wt)
   expect_equal(vcov(obj_wt), wtsls_vcov)
 })

@@ -176,13 +176,13 @@ test_that("bread() agrees with manual computation.", {
   XZ <- model_matrix(iv_un)
   bread_check <- chol2inv(chol(crossprod(XZ))) * nobs(iv_un)
   expect_equal(bread(iv_un), bread_check, check.attributes = FALSE)
-  expect_true(check_bread(iv_un, cluster = dat$cluster, y = dat$y))
+  check_bread(iv_un, cluster = dat$cluster, y = dat$y)
   
   # Weighted model
   XZ <- model_matrix(iv_wt)
   bread_check <- chol2inv(chol(crossprod(XZ, w * XZ))) * nobs(iv_wt)
   expect_equal(bread(iv_wt), bread_check, check.attributes = FALSE)
-  expect_true(check_bread(iv_wt, cluster = dat$cluster, y = dat$y))
+  check_bread(iv_wt, cluster = dat$cluster, y = dat$y)
 })
 
 # -------------------------------------------------
@@ -556,7 +556,7 @@ test_that("vcovCR works with fixed effects", {
 })
 
 test_that("bread() works with fixed effects", {
-  expect_true(check_bread(iv_fe, cluster = dat$cluster, y = dat$y))
+  check_bread(iv_fe, cluster = dat$cluster, y = dat$y)
 })
 
 test_that("CR2 is target-unbiased with fixed effects", {

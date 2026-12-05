@@ -78,7 +78,7 @@ test_that("withS and withG model specifications agree.", {
 })
 
 test_that("bread works", {
-  expect_true(check_bread(corr_meta, cluster = corrdat$studyid, y = corrdat$effectsize))
+  check_bread(corr_meta, cluster = corrdat$studyid, y = corrdat$effectsize)
   X <- model_matrix(corr_meta)
   W <- corr_meta$W
   V <- corr_meta$vi
@@ -87,13 +87,13 @@ test_that("bread works", {
   attr(vcov_corr, "dimnames") <- attr(vcov(corr_meta), "dimnames")
   expect_equal(vcov(corr_meta), vcov_corr)
   
-  expect_true(check_bread(hier_meta, cluster = hierdat$studyid, y = hierdat$effectsize))
+  check_bread(hier_meta, cluster = hierdat$studyid, y = hierdat$effectsize)
   expect_equal(vcov(hier_meta), bread(hier_meta) / nobs(hier_meta))
   
-  expect_true(check_bread(rma_G, cluster = dat_long$study, y = dat_long$yi))
+  check_bread(rma_G, cluster = dat_long$study, y = dat_long$yi)
   expect_equal(vcov(rma_G), bread(rma_G) / nobs(rma_G))
   
-  expect_true(check_bread(rma_S, cluster = dat_long$study, y = dat_long$yi))
+  check_bread(rma_S, cluster = dat_long$study, y = dat_long$yi)
   expect_equal(vcov(rma_S), bread(rma_S) / nobs(rma_S))
 })
 
@@ -273,9 +273,8 @@ test_that("clubSandwich works with complicated random effects specifications.", 
   cluster_list <- lapply(mod_list, findCluster.rma.mv)
   lapply(cluster_list, expect_equal, expected = os_cluster)
   
-  bread_checks <- sapply(mod_list, check_bread, cluster = oswald2013$Study, y = oswald2013$R)
-  expect_true(all(bread_checks))
-
+  sapply(mod_list, check_bread, cluster = oswald2013$Study, y = oswald2013$R)
+  
   sapply(mod_list, check_CR, vcov = "CR2")
   
   m11 <- update(m1, R = list(SSID = R_mat))
@@ -298,8 +297,8 @@ test_that("clubSandwich works for random slopes model.", {
   
   cl <- findCluster.rma.mv(res)
   
-  expect_true(check_bread(res, cluster = cl, y = dat$yi))
-  expect_true(check_CR(res, vcov = "CR2"))
+  check_bread(res, cluster = cl, y = dat$yi)
+  check_CR(res, vcov = "CR2")
   
 })
 

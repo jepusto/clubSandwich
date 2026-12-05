@@ -17,10 +17,10 @@ lm_AR1 <- gls(follicles ~ sin(2*pi*Time) + cos(2*pi*Time), data = Ovary,
 lm_AR1_power <- update(lm_AR1, weights = varPower())
 
 test_that("bread works", {
-  expect_true(check_bread(lm_hom, cluster = Ovary$Mare, y = Ovary$follicles))
-  expect_true(check_bread(lm_power, cluster = Ovary$Mare, y = Ovary$follicles))
-  expect_true(check_bread(lm_AR1, cluster = Ovary$Mare, y = Ovary$follicles))
-  expect_true(check_bread(lm_AR1_power, cluster = Ovary$Mare, y = Ovary$follicles))
+  check_bread(lm_hom, cluster = Ovary$Mare, y = Ovary$follicles)
+  check_bread(lm_power, cluster = Ovary$Mare, y = Ovary$follicles)
+  check_bread(lm_AR1, cluster = Ovary$Mare, y = Ovary$follicles)
+  check_bread(lm_AR1_power, cluster = Ovary$Mare, y = Ovary$follicles)
   
   expect_equal(vcov(lm_hom), lm_hom$sigma^2 * bread(lm_hom) / v_scale(lm_hom))
   expect_equal(vcov(lm_power), lm_power$sigma^2 * bread(lm_power) / v_scale(lm_power))

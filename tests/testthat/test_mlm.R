@@ -14,9 +14,9 @@ test_that("bread works", {
   
   y <- with(iris, as.vector(rbind(Sepal.Length, Sepal.Width)))
   cluster <- rep(rownames(iris), each = ncol(residuals(lm_fit)))
-  expect_true(check_bread(lm_fit, cluster = cluster, y = y))
+  check_bread(lm_fit, cluster = cluster, y = y)
   
-  expect_true(check_bread(WLS_fit, cluster = cluster, y = y))
+  check_bread(WLS_fit, cluster = cluster, y = y)
   
 })
 

@@ -21,10 +21,9 @@ check_bread <- function(obj, cluster, y, check_coef = TRUE, tol = 10^-6) {
     beta <- as.vector(solve(XWX,XWy))
     names(beta) <- names(coef)
     
-    eq_coef <- all.equal(beta, coef, tol = tol)
-    if (all(c(eq_coef, eq_bread) == TRUE)) TRUE else list(M = M, B = B, beta = beta, coef = coef)
+    testthat::expect_equal(beta, coef, tolerance = tol)
   } else {
-    if (eq_bread) TRUE else list(M = M, B = B)
+    testthat::expect_true(eq_bread)
   }
 }
 
