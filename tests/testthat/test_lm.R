@@ -24,6 +24,23 @@ CR_types <- paste0("CR",0:4)
 # target = NULL
 # inverse_var = FALSE
 
+test_that("vcovCR.default() works.", {
+  
+  skip_if_not_installed("mockery")
+  V_un <- vcovCR(obj = lm_fit, cluster = dat$cluster, type = "CR3")
+  V_wt <- vcovCR(obj = WLS_fit, cluster = dat$cluster, type = "CR3")
+  
+  local_mocked_bindings(
+    vcovCR.lm = vcovCR.default
+  )
+  
+  V_un_default <- vcovCR(obj = lm_fit, cluster = dat$cluster, type = "CR3", target = NULL, inverse_var = TRUE)
+  V_wt_default <- vcovCR(obj = WLS_fit, cluster = dat$cluster, type = "CR3", target = NULL, inverse_var = FALSE)
+  expect_equal(V_un, V_un_default)
+  expect_equal(V_wt, V_wt_default)
+  
+})
+
 test_that("bread works", {
   
   check_bread(lm_fit, cluster = dat$cluster, y = dat$y)
@@ -213,6 +230,9 @@ test_that("clubSandwich works with aliased predictors", {
   data(npk, package = "datasets")
   npk_alias <- lm(yield ~ block + N*P*K, npk)
   npk_drop <- lm(yield ~ block + N + P + K + N:P + N:K + P:K, npk)
+  
+  # lapply(CR_types[-4], \(type) check_CR(npk_alias, vcov = type, cluster = npk$block))
+  # lapply(CR_types[-4], \(type) check_CR(npk_drop, vcov = type, cluster = npk$block))
   
   CR_alias <- lapply(CR_types[-4], function(x) vcovCR(npk_alias, cluster = npk$block, type = x))
   CR_drop <- lapply(CR_types[-4], function(x) vcovCR(npk_drop, cluster = npk$block, type = x))

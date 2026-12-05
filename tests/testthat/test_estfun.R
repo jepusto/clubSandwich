@@ -47,6 +47,20 @@ test_that("estfun works for lm.", {
   
 })
 
+test_that("form = {matrix} works with lm.", {
+  
+  V_CR <- lapply(CR_types, function(type) vcovCR(obj = red_form_un, cluster = Cigs$state, type = type))
+  M <- bread(red_form_un)
+  V_form <- lapply(CR_types, function(type) vcovCR(obj = red_form_un, cluster = Cigs$state, type = type, form = M))
+  expect_equal(V_CR, V_form)
+  
+  V_CR <- lapply(CR_types, function(type) vcovCR(obj = red_form_wt, cluster = Cigs$state, type = type))
+  M <- bread(red_form_wt)
+  V_form <- lapply(CR_types, function(type) vcovCR(obj = red_form_wt, cluster = Cigs$state, type = type, form = M))
+  expect_equal(V_CR, V_form)
+  
+})
+
 test_that("stacked estimating equations are equivalent to 2SLS.", {
   
   e_CR <- lapply(CR_types, function(type) vcovCR(obj = red_form_un, cluster = Cigs$state, type = type, form = "estfun"))

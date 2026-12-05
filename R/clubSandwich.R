@@ -141,7 +141,14 @@ vcovCR <- function(obj, cluster, type, target, inverse_var, form, ...) UseMethod
 #' @export
 
 vcovCR.default <- function(obj, cluster, type, target = NULL, inverse_var = FALSE, form = "sandwich", ...) 
-  vcov_CR(obj, cluster, type, target, inverse_var, form)
+  vcov_CR(
+    obj = obj, 
+    cluster = cluster, 
+    type = type, 
+    target = target, 
+    inverse_var = inverse_var, 
+    form = form
+  )
 
 #---------------------------------------------
 # Cluster-robust variance estimator
@@ -265,7 +272,7 @@ vcov_CR <- function(obj, cluster, type, target = NULL, inverse_var = FALSE, form
   w_scale <- attr(W_list, "w_scale")
   if (is.null(w_scale)) w_scale <- 1L
   
-  if (form == "estfun") {
+  if (identical(form, "estfun")) {
     bread <- sandwich::bread(obj)
     estfun <- bread %*% components
     return(estfun * (w_scale / v_scale))
@@ -273,9 +280,9 @@ vcov_CR <- function(obj, cluster, type, target = NULL, inverse_var = FALSE, form
   
   meat <- tcrossprod(components) * w_scale^2 / v_scale
   
-  if (form == "sandwich") {
+  if (identical(form, "sandwich")) {
     bread <- sandwich::bread(obj)
-  } else if (form == "meat") {
+  } else if (identical(form, "meat")) {
     bread <- NULL
   } else if (is.matrix(form)) {
     bread <- form
