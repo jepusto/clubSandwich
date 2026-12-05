@@ -1,6 +1,6 @@
 # Changelog
 
-## clubSandwich (development version)
+## clubSandwich 0.7.1
 
 - clubSandwich now suggests estimatr version 2.1 or higher, which
   provides supporting methods for
