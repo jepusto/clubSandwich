@@ -32,7 +32,8 @@ x_endog <- 0.5 * z1 + 0.3 * z2 + rnorm(N)
 y <- fe + 2 * x_endog + 0.5 * x_exog + rnorm(N)
 
 # Weights
-w <- 1 + rpois(N, lambda = 3)
+w <- rpois(N, lambda = 3)
+w_pos <- w[w > 0]
 
 dat <- data.frame(
   y = y, x_endog = x_endog, x_exog = x_exog,
@@ -130,6 +131,11 @@ test_that("model_matrix() returns projected matrix with correct dimensions.", {
   mm <- model_matrix(iv_un)
   expect_identical(dim(mm), c(N,ncol(X)))
   expect_equal(colnames(mm), colnames(X))
+  
+  mmw <- model_matrix(iv_wt)
+  expect_identical(dim(mmw), c(sum(w > 0),ncol(X)))
+  expect_equal(colnames(mmw), colnames(X))
+  
 })
 
 test_that("model_matrix() agrees with manual projection.", {
@@ -144,7 +150,7 @@ test_that("model_matrix() agrees with manual projection.", {
   # Weighted model
   XZ_wt <- model_matrix(iv_wt)
   ZwZ_inv <- chol2inv(chol(crossprod(Z, w * Z)))
-  XZ_check <- Z %*% ZwZ_inv %*% crossprod(Z, w * X)
+  XZ_check <- Z[w > 0,] %*% ZwZ_inv %*% crossprod(Z, w * X)
   
   expect_equal(XZ_wt, XZ_check, check.attributes = FALSE)
   
@@ -162,7 +168,7 @@ test_that("residuals_CS() matches y - X * beta.", {
 
   r_wt <- residuals_CS(iv_wt)
   r_check_wt <- as.vector(y_vec - X %*% coef_CS(iv_wt))
-  expect_equal(as.vector(r_wt), r_check_wt)
+  expect_equal(as.vector(r_wt), r_check_wt[w > 0])
 })
 
 
@@ -180,9 +186,9 @@ test_that("bread() agrees with manual computation.", {
   
   # Weighted model
   XZ <- model_matrix(iv_wt)
-  bread_check <- chol2inv(chol(crossprod(XZ, w * XZ))) * nobs(iv_wt)
+  bread_check <- chol2inv(chol(crossprod(XZ, w_pos * XZ))) * nobs(iv_wt)
   expect_equal(bread(iv_wt), bread_check, check.attributes = FALSE)
-  check_bread(iv_wt, cluster = dat$cluster, y = dat$y)
+  check_bread(iv_wt, cluster = dat$cluster[w > 0], y = dat$y[w > 0])
 })
 
 # -------------------------------------------------
@@ -334,7 +340,7 @@ test_that("vcovCR options work for CR2.", {
   )
   expect_false(identical(
     vcovCR(iv_un, cluster = dat$cluster, type = "CR2",
-           target = 1 / dat$w),
+           target = 1 / (w + 1L)),
     CR2
   ))
 })
@@ -349,7 +355,7 @@ test_that("vcovCR options work for CR4.", {
   )
   expect_false(identical(
     vcovCR(iv_un, cluster = dat$cluster, type = "CR4",
-           target = 1 / dat$w),
+           target = 1 / (dat$w + 1L)),
     CR4
   ))
 })
@@ -590,13 +596,14 @@ test_that("model_matrix() weighted FE path agrees without fixest", {
   
   XP <- model_matrix(iv_fe_wt)
   F_mat <- model.matrix(~ 0 + cluster, data = dat)
-  y_demean <- stats::lm.wfit(F_mat, dat$y, w)$residuals
-  expect_equal(stats::lm.wfit(XP, y_demean, w)$coefficients,
+  y_demean <- stats::lm.wfit(F_mat, dat$y, w)$residuals[w > 0]
+  expect_equal(stats::lm.wfit(XP, y_demean, w_pos)$coefficients,
                coef(iv_fe_wt), check.attributes = FALSE)
 
   # Projected columns should be weighted-centered within each cluster
+  clus <- dat$cluster[w > 0]
   within_means <- apply(XP, 2, function(x)
-    tapply(x * w, dat$cluster, sum) / tapply(w, dat$cluster, sum)
+    tapply(x * w_pos, clus, sum) / tapply(w_pos, clus, sum)
   )
   expect_lt(max(abs(within_means)), 1e-12)
 })

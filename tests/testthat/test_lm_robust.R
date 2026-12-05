@@ -1090,3 +1090,44 @@ test_that("clubSandwich requires no missing values on the clustering variable", 
   expect_error(coef_test(rob_dropped, vcov = "CR0", cluster = belts_miss$month, test = "All"),
                "Clustering variable cannot have missing values.")
 })
+
+test_that("error messages for lm_robust() objects work as expected.", {
+  
+  lm_rob_HC <- lm_robust(
+    weight ~ 0 + Diet + Time:Diet, 
+    data = ChickWeight,
+    se_type = "HC0"
+  )
+  
+  expect_error(
+    check_CR(lm_rob_HC, vcov = vcov(lm_rob_HC)),
+    "must be a clubSandwich"
+  )
+  
+  expect_error(
+    vcovCR(lm_rob_HC),
+    "specify a clustering variable"
+  )
+  
+  expect_error(
+    vcovCR(lm_rob_HC, cluster = ChickWeight$Chick),
+    "specify a `type`"
+  )
+  
+  lm_rob_none <- lm_robust(
+    weight ~ 0 + Diet + Time:Diet, 
+    data = ChickWeight,
+    se_type = "none"
+  )
+  
+  expect_error(
+    vcovCR(lm_rob_none, cluster = ChickWeight$Chick),
+    "specify a `type`"
+  )
+  
+  expect_s3_class(
+    vcovCR(lm_rob, cluster = ChickWeight$Chick, type = "CR0"),
+    "clubSandwich"
+  )
+
+})
