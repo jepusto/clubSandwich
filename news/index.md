@@ -2,6 +2,8 @@
 
 ## clubSandwich 0.7.1
 
+CRAN release: 2026-12-05
+
 - clubSandwich now suggests estimatr version 2.1 or higher, which
   provides supporting methods for
   [`lm_robust()`](https://declaredesign.org/r/estimatr/reference/lm_robust.html),
