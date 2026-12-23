@@ -734,6 +734,53 @@ test_that("vcovCR works", {
   
 })
 
+test_that("vcovCR agrees with lm_robust() in models with fixed effects.", {
+  
+  data("OrchardSprays", package = "datasets")
+  
+  fe_fit <- lm_robust(
+    decrease ~ treatment, 
+    fixed_effects = ~ rowpos,
+    data = OrchardSprays, 
+    cluster = colpos,
+    se_type = "CR2"
+  )
+  
+  expect_equal(
+    as.matrix(vcovCR(fe_fit)),
+    vcov(fe_fit)
+  )
+  
+})
+
+test_that("vcovCR agrees with lm_robust() in models with fixed effects, without fixest.", {
+  
+  
+  skip_if_not_installed("mockery")
+  
+  local_mocked_bindings(
+    fixest_is_available = \(x) FALSE
+  )
+  
+  expect_false(fixest_is_available())
+  
+  data("OrchardSprays", package = "datasets")
+  
+  fe_fit <- lm_robust(
+    decrease ~ treatment, 
+    fixed_effects = ~ rowpos,
+    data = OrchardSprays, 
+    cluster = colpos,
+    se_type = "CR2"
+  )
+  
+  expect_equal(
+    as.matrix(vcovCR(fe_fit)),
+    vcov(fe_fit)
+  )
+  
+})
+
 
 test_that("vcovCR works with se_type inherited from lm_robust().", {
   

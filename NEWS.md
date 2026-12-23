@@ -1,5 +1,7 @@
 # clubSandwich (development)
 
+* Fixed a weakness of model_matrix.lm_robust(), which now ensures that any fixed effects are treated as factors. (Thanks to Andreas Tille)
+
 # clubSandwich 0.7.1
 
 * clubSandwich now suggests estimatr version 2.1 or higher, which provides supporting methods for `lm_robust()`, `lm_lin()`, and `iv_robust()` models that clubSandwich previously provided.

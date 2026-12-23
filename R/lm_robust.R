@@ -204,6 +204,10 @@ model_matrix.lm_robust <- function(obj) {
     # get fixed effects formula
     fe_formula <- obj$fixed_effects_formula
     
+    # ensure fixed effects are all factors, as in augmented_model_matrix()
+    varnames <- all.vars(fe_formula)
+    for (v in varnames) mf[[v]] <- as.factor(mf[[v]])
+    
     # use fixed effects formula to get model matrix for fixed effects,
     # then connect it to the base model matrix
     if (fixest_is_available()) {
