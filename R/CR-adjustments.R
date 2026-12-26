@@ -42,11 +42,20 @@ CR2 <- function(M_U, U_list, UW_list, Theta_list, inverse_var = FALSE) {
                    v = Theta_chol, g = G_list)
 }
 
-CR3 <- function(X_list, XW_list) {
-  XWX_list <- Map(function(xw, x) xw %*% x, xw = XW_list, x = X_list)
-  M <- chol2inv(chol(Reduce("+", XWX_list)))
-  IH_jj <- IH_jj_list(M, X_list, XW_list)
-  lapply(IH_jj, solve)
+CR3 <- function(M_U, U_list, UW_list, W_list) {
+  
+  IH_jj <- IH_jj_list(M_U, U_list, UW_list)
+  W_chol <- lapply(W_list, chol)
+  
+  # I - H_jj is singular when an indicator for cluster j is among the regressors 
+  # or the absorbed fixed effects. The residuals and the remaining regressors are
+  # orthogonal to that direction, so a generalized inverse is used. It is taken
+  # after symmetrizing I - H_jj by the Cholesky factor of W_j. 
+  
+  Map(function(ih, w) {
+    w_inv <- backsolve(w, diag(nrow = nrow(w)))
+    w_inv %*% matrix_power(w %*% ih %*% w_inv, p = -1) %*% w
+  }, ih = IH_jj, w = W_chol)
 }
 
 CR4 <- function(M_U, U_list, UW_list, X_list, XW_list, Theta_list, inverse_var = FALSE) {
