@@ -241,10 +241,11 @@ vcov_CR <- function(obj, cluster, type, target = NULL, inverse_var = FALSE, form
     }
   }
   
-  if (type %in% c("CR2","CR4")) {
+  if (type %in% c("CR2","CR3","CR4")) {
     S <- augmented_model_matrix(obj, cluster, inverse_var, ignore_FE)
+    absorbed <- !is.null(S)
     
-    if (is.null(S)) {
+    if (!absorbed) {
       rm(S)
       U_list <- X_list
       UW_list <- XW_list
@@ -256,7 +257,16 @@ vcov_CR <- function(obj, cluster, type, target = NULL, inverse_var = FALSE, form
     }
 
     UWU_list <- Map(function(uw, u) uw %*% u, uw = UW_list, u = U_list)
-    M_U <- matrix_power(Reduce("+",UWU_list), p = -1)
+    UWU <- Reduce("+", UWU_list)
+    if (type != "CR3") {
+      M_U <- matrix_power(UWU, p = -1)
+    } else if (!absorbed) {
+      M_U <- chol2inv(chol(UWU))
+    } else {
+      # rescale so that the tolerance for a zero eigenvalue does not depend on the units of X
+      d <- tcrossprod(1 / sqrt(diag(UWU)))
+      M_U <- matrix_power(UWU * d, p = -1) * d
+    }
   }
   
   adjustments <- do.call(type, args = mget(names(formals(type))))

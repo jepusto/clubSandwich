@@ -1,6 +1,8 @@
 # clubSandwich (development)
 
 * Fixed a weakness of model_matrix.lm_robust(), which now ensures that any fixed effects are treated as factors. (Thanks to Andreas Tille)
+* Fixed a bug in `vcovCR(type = "CR3")` for models with absorbed fixed effects (`plm::plm()`, `estimatr::lm_robust()`, and `estimatr::iv_robust()`). The adjustment matrices now account for the leverage of fixed effects that are not nested within clusters.
+* `vcovCR(type = "CR3")` now works when the regressors include indicators for the clusters.
 
 # clubSandwich 0.7.1
 
