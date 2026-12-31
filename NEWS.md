@@ -1,6 +1,7 @@
 # clubSandwich (development)
 
 * Fixed a weakness of model_matrix.lm_robust(), which now ensures that any fixed effects are treated as factors. (Thanks to Andreas Tille)
+* Fixed bugs in the `plm` methods that misaligned clusters when the data had missing values: for user-specified clusters with a `pdata.frame` (including missing values created by `lag()`) or a numeric `index`, and for first-difference models when some individuals are not observed in the first period.
 
 # clubSandwich 0.7.1
 

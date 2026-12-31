@@ -286,4 +286,75 @@ test_that("findCluster works for plm objects.", {
   
 })
 
+test_that("user-specified clusters line up when a pdata.frame has missing values.", {
+  
+  Produc_pdata <- pdata.frame(Produc, index = c("state","year"))
+  frm <- log(gsp) ~ lag(unemp) + log(pcap) + log(emp)
+  
+  for (mod in c("within","pooling","fd","random")) {
+    
+    plm_df <- plm(frm, data = Produc, index = c("state","year"), model = mod)
+    plm_pdata <- plm(frm, data = Produc_pdata, model = mod)
+    region_used <- Produc_pdata$region[-attr(model.frame(plm_pdata), "na.action")]
+    
+    V_df <- vcovCR(plm_df, cluster = Produc$region, type = "CR2")
+    V_pdata <- vcovCR(plm_pdata, cluster = Produc_pdata$region, type = "CR2")
+    V_used <- vcovCR(plm_pdata, cluster = region_used, type = "CR2")
+    expect_equal(as.matrix(V_pdata), as.matrix(V_df))
+    expect_equal(as.matrix(V_used), as.matrix(V_df))
+  }
+  
+  # against dummy-variable regression
+  Produc <- Produc[order(Produc$state, Produc$year),]
+  Produc$unemp_lag <- ave(Produc$unemp, Produc$state, FUN = function(x) c(NA, head(x, -1)))
+  lm_fit <- lm(log(gsp) ~ 0 + unemp_lag + log(pcap) + log(emp) + state, data = Produc)
+  plm_pdata <- plm(frm, data = Produc_pdata, model = "within")
+  expect_equivalent(
+    as.matrix(vcovCR(plm_pdata, cluster = Produc_pdata$region, type = "CR2")),
+    as.matrix(vcovCR(lm_fit, cluster = Produc$region, type = "CR2"))[1:3,1:3]
+  )
+})
 
+test_that("clusters line up when plm is fit with a numeric index and missing values.", {
+  
+  Produc_NA <- Produc[order(Produc$state, Produc$year),]
+  Produc_NA$unemp[seq(3, nrow(Produc_NA), 7)] <- NA
+  frm <- log(gsp) ~ unemp + log(pcap)
+  
+  plm_num <- plm(frm, data = Produc_NA, index = 48, model = "within")
+  plm_names <- plm(frm, data = Produc_NA, index = c("state","year"), model = "within")
+  lm_fit <- lm(log(gsp) ~ 0 + unemp + log(pcap) + state, data = Produc_NA)
+  
+  V_num <- as.matrix(vcovCR(plm_num, cluster = Produc_NA$region, type = "CR0"))
+  expect_equal(V_num, as.matrix(vcovCR(plm_names, cluster = Produc_NA$region, type = "CR0")))
+  expect_equivalent(V_num, as.matrix(vcovCR(lm_fit, cluster = Produc_NA$region, type = "CR0"))[1:2,1:2])
+})
+
+test_that("clusters line up in first-difference models when individuals start in different periods.", {
+  
+  dat <- Produc[order(Produc$state, Produc$year),]
+  dat$y <- log(dat$gsp)
+  odd <- as.integer(dat$state) %% 2 == 1
+  dat_NA <- dat
+  dat_NA$unemp[odd & dat$year == 1970] <- NA
+  dat_drop <- dat[!(odd & dat$year == 1970),]
+  
+  # first differences by hand
+  not_first <- duplicated(dat_drop$state)
+  D <- function(x) c(NA, diff(x))[not_first]
+  lm_fd <- lm(dy ~ dx, data = data.frame(dy = D(dat_drop$y), dx = D(dat_drop$unemp)))
+  
+  fits <- list(
+    list(plm(y ~ unemp, data = dat_NA, index = c("state","year"), model = "fd"), dat_NA),
+    list(plm(y ~ unemp, data = pdata.frame(dat_NA, index = c("state","year")), model = "fd"), dat_NA),
+    list(plm(y ~ unemp, data = dat_drop, index = c("state","year"), model = "fd"), dat_drop)
+  )
+  
+  for (fit in fits) {
+    expect_equivalent(coef(fit[[1]]), coef(lm_fd))
+    expect_equivalent(as.matrix(vcovCR(fit[[1]], cluster = fit[[2]]$region, type = "CR0")),
+                      as.matrix(vcovCR(lm_fd, cluster = dat_drop$region[not_first], type = "CR0")))
+    expect_equivalent(as.matrix(vcovCR(fit[[1]], type = "CR0")),
+                      as.matrix(vcovCR(lm_fd, cluster = dat_drop$state[not_first], type = "CR0")))
+  }
+})

@@ -106,12 +106,12 @@ get_index_order <- function(obj) {
   
   index_names <- eval(mf$index)
   
-  if (inherits(dat, "pdata.frame") | is.numeric(index_names)) {
-    indices <- plm::index(obj)
-  } else {
-    if (is.null(index_names)) index_names <- names(dat)[1:2]
-    indices <- as.list(dat[index_names])
-  }
+  # plm() keeps the original row order of a pdata.frame, or of data already 
+  # sorted by individual and time (numeric index)
+  if (inherits(dat, "pdata.frame") | is.numeric(index_names)) return(NULL)
+  
+  if (is.null(index_names)) index_names <- names(dat)[1:2]
+  indices <- as.list(dat[index_names])
   
   if (length(indices) == 3) indices <- indices[c(3,1:2)]
   do.call(order, args = indices)
@@ -180,7 +180,11 @@ findCluster.plm <- function(obj, cluster) {
     # Sort user-specified clustering variable
     
     sort_order <- get_index_order(obj)
-    cluster <- cluster[sort_order]
+    if (!is.null(sort_order)) cluster <- cluster[sort_order]
+    
+    # Drop observations omitted due to missing values
+    omitted <- attr(obj$model, "na.action")
+    if (!is.null(omitted) && length(cluster) != nrow(obj$model)) cluster <- cluster[-omitted]
     
   }
 
@@ -196,7 +200,8 @@ findCluster.plm <- function(obj, cluster) {
   }
   
   if (obj$args$model=="fd") {
-    cluster <- cluster[index[[2]] != levels(index[[2]])[1]]
+    # First-differencing drops the first observation of each individual
+    cluster <- cluster[duplicated(index[[1]])]
   }
   
   cluster
